@@ -10,7 +10,6 @@ interface SpringPreset {
 
 interface SpringSandboxLabProps {
   compact?: boolean;
-  indexCode?: string;
 }
 
 const PRESETS: SpringPreset[] = [
@@ -19,7 +18,7 @@ const PRESETS: SpringPreset[] = [
   { label: "沉稳厚重", stiffness: 140, damping: 24, mass: 2.2 },
 ];
 
-export function SpringSandboxLab({ compact = false, indexCode }: SpringSandboxLabProps) {
+export function SpringSandboxLab({ compact = false }: SpringSandboxLabProps) {
   const [stiffness, setStiffness] = useState(260);
   const [damping, setDamping] = useState(18);
   const [mass, setMass] = useState(1.0);
@@ -138,10 +137,7 @@ export function SpringSandboxLab({ compact = false, indexCode }: SpringSandboxLa
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          {indexCode && (
-            <div className="font-mono text-scale-xs text-ink-muted">{indexCode}</div>
-          )}
-          <h3 className="mt-0.5 text-scale-md font-semibold text-ink">
+          <h3 className="text-scale-md font-semibold text-ink">
             二阶弹簧物理沙盒
           </h3>
           {!compact && (

@@ -131,7 +131,7 @@ export function EdgeGlobeCanvas({ theme }: EdgeGlobeCanvasProps) {
     const arcPaths = CITY_ARCS.map(([ia, ib]) => ({
       ia,
       ib,
-      points: interpolateArc3D(cityNodes[ia].unit, cityNodes[ib].unit, 26, 0.14),
+      points: interpolateArc3D(cityNodes[ia].unit, cityNodes[ib].unit, 26, 0.08),
     }));
 
     const localCity = cityNodes.find((c) => c.isLocal);
@@ -262,7 +262,7 @@ export function EdgeGlobeCanvas({ theme }: EdgeGlobeCanvasProps) {
           const rp = rotatePoint(pt, rotY, rotX);
           const sx = cx + rp.x * radius;
           const sy = cy + rp.y * radius;
-          if (rp.z > -0.08) {
+          if (rp.z > 0.02) {
             if (!drawing) ctx.moveTo(sx, sy);
             else ctx.lineTo(sx, sy);
             drawing = true;

@@ -11,7 +11,6 @@ interface PingSample {
 
 interface EdgeBenchLabProps {
   compact?: boolean;
-  indexCode?: string;
 }
 
 function calcPercentile(sorted: number[], p: number): number {
@@ -20,7 +19,7 @@ function calcPercentile(sorted: number[], p: number): number {
   return sorted[idx];
 }
 
-export function EdgeBenchLab({ compact = false, indexCode }: EdgeBenchLabProps) {
+export function EdgeBenchLab({ compact = false }: EdgeBenchLabProps) {
   const [telemetry, setTelemetry] = useState<EdgeTelemetry | null>(null);
   const [telemetryError, setTelemetryError] = useState<string | null>(null);
   const [loadingTelemetry, setLoadingTelemetry] = useState(true);
@@ -106,10 +105,7 @@ export function EdgeBenchLab({ compact = false, indexCode }: EdgeBenchLabProps) 
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          {indexCode && (
-            <div className="font-mono text-scale-xs text-ink-muted">{indexCode}</div>
-          )}
-          <h3 className="mt-0.5 text-scale-md font-semibold text-ink">
+          <h3 className="text-scale-md font-semibold text-ink">
             Cloudflare 边缘节点探针
           </h3>
           {!compact && (

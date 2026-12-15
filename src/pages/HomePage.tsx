@@ -1,11 +1,10 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import type { MouseEvent } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { ALL_POSTS } from "../data/posts";
 import { EdgeGlobeCanvas } from "../components/EdgeGlobeCanvas";
 import { EdgeBenchLab } from "../components/EdgeBenchLab";
 import { SpringSandboxLab } from "../components/SpringSandboxLab";
-import { fetchEdgeTelemetry } from "../services/edgeApi";
-import type { EdgeTelemetry, RouteView } from "../types/blog";
+import type { RouteView } from "../types/blog";
 import type { ThemeMode } from "../hooks/useTheme";
 import { routeToHref } from "../hooks/useRouter";
 
@@ -15,18 +14,6 @@ interface HomePageProps {
 }
 
 export function HomePage({ theme, onNavigate }: HomePageProps) {
-  const [edge, setEdge] = useState<EdgeTelemetry | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchEdgeTelemetry(controller.signal)
-      .then((data) => setEdge(data))
-      .catch(() => {
-        // 首页遥测为增强展示，失败时安静降级
-      });
-    return () => controller.abort();
-  }, []);
-
   const notesCount = ALL_POSTS.filter((p) => p.category === "note").length;
   const essaysCount = ALL_POSTS.filter((p) => p.category === "essay").length;
   const latestPosts = ALL_POSTS.slice(0, 5);
@@ -41,70 +28,26 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
   return (
     <div>
       <section
-        aria-label="3D 边缘网络地球仪主视觉"
+        aria-label="首页主视觉"
         className="relative w-full overflow-hidden border-b border-line-subtle bg-canvas"
       >
         <div className="absolute inset-0">
           <EdgeGlobeCanvas theme={theme} />
         </div>
 
-        <div className="pointer-events-none relative z-10 mx-auto flex min-h-[420px] max-w-6xl flex-col justify-between px-5 py-12 sm:min-h-[480px] sm:px-8 sm:py-16">
-          <div className="inline-flex items-center gap-2 font-mono text-scale-xs text-ink-secondary tabular-nums">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ok" />
-            <span>
-              {edge
-                ? `EDGE ${edge.colo} · ${edge.httpProtocol} · ${edge.tlsVersion}`
-                : "CLOUDFLARE WORKERS"}
-            </span>
-          </div>
-
-          <div className="max-w-lg">
-            <h1 className="text-scale-hero font-bold text-ink">Ethan's Blog</h1>
-
-            <div className="pointer-events-auto mt-8 flex flex-wrap items-center gap-6">
-              <a
-                href={routeToHref({ page: "writing", category: "all" })}
-                onClick={(e) => handleLink(e, { page: "writing", category: "all" })}
-                className="group inline-flex items-center gap-2 text-scale-base font-medium text-ink transition-colors hover:text-accent"
-              >
-                <span className="font-mono text-scale-xs text-ink-muted">01</span>
-                <span className="border-b border-line-strong pb-0.5 transition-colors group-hover:border-accent">
-                  文章归档
-                </span>
-                <ArrowRight
-                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </a>
-
-              <a
-                href={routeToHref({ page: "labs" })}
-                onClick={(e) => handleLink(e, { page: "labs" })}
-                className="group inline-flex items-center gap-2 text-scale-base font-medium text-ink transition-colors hover:text-accent"
-              >
-                <span className="font-mono text-scale-xs text-ink-muted">02</span>
-                <span className="border-b border-line-strong pb-0.5 transition-colors group-hover:border-accent">
-                  互动实验室
-                </span>
-                <ArrowRight
-                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </a>
-            </div>
-          </div>
+        <div className="pointer-events-none relative z-10 mx-auto flex min-h-[380px] max-w-6xl flex-col justify-center px-5 py-16 sm:min-h-[440px] sm:px-8">
+          <h1 className="text-scale-hero max-w-lg font-bold text-ink">
+            Ethan's Blog
+          </h1>
         </div>
       </section>
 
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <section aria-labelledby="home-labs-heading" className="py-14">
           <div className="flex items-baseline justify-between gap-4 border-b border-line-subtle pb-4">
-            <div className="flex items-baseline gap-3">
-              <span className="font-mono text-scale-xs text-accent">01</span>
-              <h2 id="home-labs-heading" className="text-scale-lg font-semibold text-ink">
-                实时工程实验
-              </h2>
-            </div>
+            <h2 id="home-labs-heading" className="text-scale-lg font-semibold text-ink">
+              实验室
+            </h2>
             <a
               href={routeToHref({ page: "labs" })}
               onClick={(e) => handleLink(e, { page: "labs" })}
@@ -117,10 +60,10 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
 
           <div className="grid divide-y divide-line-subtle lg:grid-cols-2 lg:divide-x lg:divide-y-0">
             <div className="py-8 lg:pr-10">
-              <EdgeBenchLab compact indexCode="01.A" />
+              <EdgeBenchLab compact />
             </div>
             <div className="py-8 lg:pl-10">
-              <SpringSandboxLab compact indexCode="01.B" />
+              <SpringSandboxLab compact />
             </div>
           </div>
         </section>
@@ -130,12 +73,9 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
           className="border-t border-line-subtle py-14"
         >
           <div className="flex items-baseline justify-between gap-4 pb-6">
-            <div className="flex items-baseline gap-3">
-              <span className="font-mono text-scale-xs text-accent">02</span>
-              <h2 id="home-writing-heading" className="text-scale-lg font-semibold text-ink">
-                最新文章
-              </h2>
-            </div>
+            <h2 id="home-writing-heading" className="text-scale-lg font-semibold text-ink">
+              最新文章
+            </h2>
             <div className="flex items-center gap-4 text-scale-xs text-ink-muted tabular-nums">
               <span>
                 技术笔记 {notesCount} · 生活随笔 {essaysCount}
@@ -178,8 +118,8 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
 
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-mono text-scale-xs text-accent">
-                          {post.category === "note" ? "NOTE" : "ESSAY"}
+                        <span className="text-scale-xs text-accent">
+                          {post.category === "note" ? "技术笔记" : "生活随笔"}
                         </span>
                         <h3 className="text-scale-md font-semibold text-ink transition-colors group-hover:text-accent">
                           {post.title}
@@ -193,7 +133,7 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
                     </div>
 
                     <div className="flex items-center gap-1.5 text-scale-xs text-ink-muted tabular-nums sm:justify-end">
-                      <span>{post.readingMinutes} min</span>
+                      <span>{post.readingMinutes} 分钟</span>
                       <ArrowUpRight
                         className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
                         aria-hidden="true"

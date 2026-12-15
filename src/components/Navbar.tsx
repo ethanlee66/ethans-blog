@@ -50,13 +50,9 @@ export function Navbar({
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, { page: "home" })}
-          className="inline-flex items-center gap-2.5 text-scale-md font-semibold tracking-tight text-ink transition-colors hover:text-accent"
+          className="inline-flex items-center text-scale-md font-semibold tracking-tight text-ink transition-colors hover:text-accent"
         >
-          <span
-            aria-hidden="true"
-            className="h-2 w-2 rounded-full bg-accent"
-          />
-          <span>Ethan's Blog</span>
+          Ethan's Blog
         </a>
 
         <nav aria-label="主导航" className="hidden h-full items-center gap-7 md:flex">
