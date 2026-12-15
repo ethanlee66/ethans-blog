@@ -195,10 +195,17 @@ select {
   outline-offset: 2px;
 }
 
+/* 复合输入容器把焦点态转移到外层，避免内部裸输入框再套第二层框 */
 .input-shell:focus-within {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
+
+.command-shell:focus-within {
+  border-bottom-color: var(--border-strong);
+}
+
+.input-shell input:focus-visible, .command-shell input:focus-visible { outline: none; }
 
 /* View Transitions 主题径向切换动效 */
 ::view-transition-old(root),

@@ -189,8 +189,11 @@ export function CommandPalette({
         >
           <Dialog.Title className="sr-only">站点命令面板</Dialog.Title>
 
-          <div className="input-shell flex items-center gap-2.5 border-b border-line-subtle px-4 py-3">
-            <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+          <div className="command-shell group flex items-center gap-3 border-b border-line-subtle px-4 py-3.5 transition-colors">
+            <Search
+              className="h-4 w-4 shrink-0 text-ink-muted transition-colors group-focus-within:text-accent"
+              aria-hidden="true"
+            />
             <input
               type="text"
               value={query}
@@ -241,7 +244,7 @@ export function CommandPalette({
                     onClick={() => executeItem(item)}
                     className={cn(
                       "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors cursor-pointer",
-                      isActive ? "bg-accent-soft text-ink" : "text-ink hover:bg-subtle"
+                      isActive ? "bg-subtle text-ink" : "text-ink hover:bg-subtle/60"
                     )}
                   >
                     <div className="flex min-w-0 items-center gap-3">
