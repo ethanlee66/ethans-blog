@@ -1,6 +1,7 @@
 import { useMemo, useState, type MouseEvent } from "react";
 import { ArrowUpRight, RotateCcw, Search } from "lucide-react";
 import { ALL_POSTS, getAllTags } from "../data/posts";
+import { LiquidGlassSurface } from "../components/LiquidGlassSurface";
 import type { PostCategory, RouteView } from "../types/blog";
 import { routeToHref } from "../hooks/useRouter";
 import { cn } from "../utils/cn";
@@ -69,7 +70,7 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
                   className={cn(
                     "ctrl-md rounded-full px-3.5 text-scale-base font-medium transition-colors cursor-pointer",
                     active
-                      ? "liquid-pill text-ink"
+                      ? "glass-pill-active text-ink"
                       : "text-ink-secondary hover:text-ink"
                   )}
                 >
@@ -131,15 +132,15 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
       </div>
 
       {ALL_POSTS.length === 0 ? (
-        <div className="liquid-panel px-6 py-12 text-center">
+        <LiquidGlassSurface variant="panel" className="px-6 py-12 text-center">
           <p className="text-scale-base font-medium text-ink">暂无文章</p>
           <p className="mt-1 text-scale-sm text-ink-muted">
             在 <code className="font-mono">src/content/notes/</code> 或{" "}
             <code className="font-mono">src/content/essays/</code> 添加 Markdown 文件即可发布。
           </p>
-        </div>
+        </LiquidGlassSurface>
       ) : filtered.length === 0 ? (
-        <div className="liquid-panel px-6 py-12 text-center">
+        <LiquidGlassSurface variant="panel" className="px-6 py-12 text-center">
           <p className="text-scale-base font-medium text-ink">没有符合当前条件的文章</p>
           <p className="mt-1 text-scale-sm text-ink-secondary">
             可以清空关键词或切换分类查看全部归档。
@@ -152,7 +153,7 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             重置筛选条件
           </button>
-        </div>
+        </LiquidGlassSurface>
       ) : (
         <div className="divide-y divide-line-subtle border-y border-line-subtle">
           {filtered.map((post) => (

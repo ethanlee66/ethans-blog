@@ -1,5 +1,6 @@
 import { EdgeBenchLab } from "../components/EdgeBenchLab";
 import { SpringSandboxLab } from "../components/SpringSandboxLab";
+import { LiquidGlassSurface } from "../components/LiquidGlassSurface";
 
 export function LabsPage() {
   return (
@@ -9,12 +10,16 @@ export function LabsPage() {
       </header>
 
       <div className="space-y-6">
-        <section id="edge-bench" className="liquid-panel scroll-mt-24 p-6 sm:p-8">
-          <EdgeBenchLab />
+        <section id="edge-bench" className="scroll-mt-24">
+          <LiquidGlassSurface variant="panel" className="p-6 sm:p-8">
+            <EdgeBenchLab />
+          </LiquidGlassSurface>
         </section>
 
-        <section id="spring-sandbox" className="liquid-panel scroll-mt-24 p-6 sm:p-8">
-          <SpringSandboxLab />
+        <section id="spring-sandbox" className="scroll-mt-24">
+          <LiquidGlassSurface variant="panel" className="p-6 sm:p-8">
+            <SpringSandboxLab />
+          </LiquidGlassSurface>
         </section>
       </div>
     </div>

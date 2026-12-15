@@ -4,6 +4,7 @@ import { ALL_POSTS } from "../data/posts";
 import { EdgeGlobeCanvas } from "../components/EdgeGlobeCanvas";
 import { EdgeBenchLab } from "../components/EdgeBenchLab";
 import { SpringSandboxLab } from "../components/SpringSandboxLab";
+import { LiquidGlassSurface } from "../components/LiquidGlassSurface";
 import type { RouteView } from "../types/blog";
 import type { ThemeMode } from "../hooks/useTheme";
 import { routeToHref } from "../hooks/useRouter";
@@ -56,12 +57,12 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <div className="liquid-panel p-6 sm:p-7">
+            <LiquidGlassSurface variant="panel" className="p-6 sm:p-7">
               <EdgeBenchLab compact />
-            </div>
-            <div className="liquid-panel p-6 sm:p-7">
+            </LiquidGlassSurface>
+            <LiquidGlassSurface variant="panel" className="p-6 sm:p-7">
               <SpringSandboxLab compact />
-            </div>
+            </LiquidGlassSurface>
           </div>
         </section>
 
@@ -88,12 +89,16 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
           </div>
 
           {!hasPosts ? (
-            <div className="liquid-panel flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-scale-base text-ink-muted">
+            <LiquidGlassSurface
+              variant="panel"
+              radius={20}
+              innerClassName="flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-scale-base text-ink-secondary"
+            >
               <span>暂无已发布文章</span>
-              <span className="font-mono text-scale-xs">
+              <span className="font-mono text-scale-xs text-ink-muted">
                 src/content/notes/ · src/content/essays/
               </span>
-            </div>
+            </LiquidGlassSurface>
           ) : (
             <div className="space-y-1.5">
               {latestPosts.map((post) => (

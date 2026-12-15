@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navbar } from "./components/Navbar";
 import { CommandPalette } from "./components/CommandPalette";
+import { AmbientWallpaper } from "./components/AmbientWallpaper";
 import { HomePage } from "./pages/HomePage";
 import { WritingPage } from "./pages/WritingPage";
 import { ArticlePage } from "./pages/ArticlePage";
@@ -25,7 +26,8 @@ export function App() {
   }, [toastMessage]);
 
   return (
-    <div className="flex min-h-[100dvh] flex-col text-ink">
+    <div className="relative flex min-h-[100dvh] flex-col text-ink">
+      <AmbientWallpaper />
       <Navbar
         route={route}
         theme={theme}

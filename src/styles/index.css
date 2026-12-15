@@ -69,7 +69,6 @@
   letter-spacing: -0.03em;
 }
 
-/* 控件高度三档 */
 .ctrl-sm {
   height: var(--control-h-sm);
 }
@@ -82,28 +81,27 @@
   height: var(--control-h-lg);
 }
 
-/* 悬浮液态玻璃胶囊顶栏（全页毛玻璃预算 1/2） */
-.liquid-nav {
-  background: var(--liquid-nav-bg);
-  box-shadow: var(--liquid-nav-shadow);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+/* 真实液态玻璃表面样式（与 @samasante/liquid-glass <Glass> 配合） */
+.glass-nav-shell {
+  background: var(--glass-nav-tint);
+  box-shadow: var(--glass-edge-shadow);
+  border: 1px solid var(--glass-rim);
+  border-radius: var(--radius-pill);
 }
 
-/* 液态玻璃当前导航高亮胶囊 */
-.liquid-pill {
-  background: var(--liquid-pill-active);
-  box-shadow: var(--liquid-pill-shadow);
-}
-
-/* 页内液态陶瓷面板（无重型 backdrop-filter，保留折射高光边与柔和光晕） */
-.liquid-panel {
-  background: var(--liquid-panel-bg);
-  box-shadow: var(--liquid-shadow);
+.glass-panel-shell {
+  background: var(--glass-panel-tint);
+  box-shadow: var(--glass-edge-shadow);
+  border: 1px solid var(--glass-rim);
   border-radius: var(--radius-lg);
 }
 
-/* 命令面板液态玻璃浮层（全页毛玻璃预算 2/2） */
+.glass-pill-active {
+  background: var(--glass-pill-tint);
+  box-shadow: var(--glass-pill-shadow);
+}
+
+/* 命令面板浮层 */
 .popover-surface {
   background: var(--surface-elevated);
   box-shadow: var(--shadow-popover);
@@ -195,10 +193,9 @@
   margin: 2rem 0;
 }
 
-/* 语法高亮令牌映射 */
 .code-surface {
   background-color: var(--syntax-bg);
-  box-shadow: var(--liquid-shadow);
+  box-shadow: var(--glass-edge-shadow);
   border-radius: var(--radius-md);
 }
 
@@ -227,7 +224,6 @@
   color: var(--syntax-type);
 }
 
-/* 液态感范围滑块 */
 .lab-range {
   -webkit-appearance: none;
   appearance: none;
@@ -246,8 +242,8 @@
   border-radius: var(--radius-pill);
   background: var(--accent);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 2px 6px rgba(15, 23, 42, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 2px 6px rgba(15, 23, 42, 0.24);
   transition: transform var(--duration-fast) var(--ease-out-expo);
 }
 
@@ -262,6 +258,6 @@
   border-radius: var(--radius-pill);
   background: var(--accent);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 2px 6px rgba(15, 23, 42, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 2px 6px rgba(15, 23, 42, 0.24);
 }
