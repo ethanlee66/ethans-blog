@@ -30,7 +30,7 @@
   --color-chart-3: var(--chart-3);
 }
 
-/* 统一语义字号阶梯（12 / 13 / 14 / 16 / 20 / 28px） */
+/* 统一语义字号阶梯（基于根 16px，精确对应 12 / 13 / 14 / 16 / 20 / 28px） */
 .text-scale-xs {
   font-size: var(--fs-xs);
   line-height: 1.45;
@@ -69,6 +69,7 @@
   letter-spacing: -0.03em;
 }
 
+/* 控件高度三档 */
 .ctrl-sm {
   height: var(--control-h-sm);
 }
@@ -81,35 +82,20 @@
   height: var(--control-h-lg);
 }
 
-/* 真实液态玻璃表面样式（与 @samasante/liquid-glass <Glass> 配合） */
-.glass-nav-shell {
-  background: var(--glass-nav-tint);
-  box-shadow: var(--glass-edge-shadow);
-  border: 1px solid var(--glass-rim);
-  border-radius: var(--radius-pill);
+/* 顶部悬浮导航毛玻璃（全页唯一常驻玻璃层） */
+.nav-glass {
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
-.glass-panel-shell {
-  background: var(--glass-panel-tint);
-  box-shadow: var(--glass-edge-shadow);
-  border: 1px solid var(--glass-rim);
-  border-radius: var(--radius-lg);
-}
-
-.glass-pill-active {
-  background: var(--glass-pill-tint);
-  box-shadow: var(--glass-pill-shadow);
-}
-
-/* 命令面板浮层 */
+/* 浮层容器阴影 */
 .popover-surface {
-  background: var(--surface-elevated);
+  background-color: var(--surface-elevated);
   box-shadow: var(--shadow-popover);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
 }
 
-/* 长文档阅读排版（正文 16px） */
+/* 长文档阅读排版（正文严格 16px） */
 .article-prose {
   font-size: var(--fs-md);
   line-height: 1.82;
@@ -123,11 +109,13 @@
 .article-prose h2 {
   margin-top: 2.25rem;
   margin-bottom: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
   font-size: var(--fs-lg);
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.02em;
-  scroll-margin-top: 96px;
+  scroll-margin-top: 84px;
 }
 
 .article-prose h3 {
@@ -136,7 +124,7 @@
   font-size: var(--fs-md);
   font-weight: 600;
   line-height: 1.45;
-  scroll-margin-top: 96px;
+  scroll-margin-top: 84px;
 }
 
 .article-prose p {
@@ -156,7 +144,7 @@
 
 .article-prose blockquote {
   margin: 1.4rem 0;
-  padding: 0.35rem 0 0.35rem 1.15rem;
+  padding: 0.25rem 0 0.25rem 1.1rem;
   border-left: 2px solid var(--accent);
   color: var(--text-secondary);
 }
@@ -181,9 +169,10 @@
 .article-prose code.inline-code {
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
-  padding: 0.14rem 0.42rem;
+  padding: 0.12rem 0.38rem;
   border-radius: var(--radius-sm);
   background-color: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
   color: var(--text-primary);
 }
 
@@ -193,9 +182,10 @@
   margin: 2rem 0;
 }
 
+/* 语法高亮令牌映射 */
 .code-surface {
   background-color: var(--syntax-bg);
-  box-shadow: var(--glass-edge-shadow);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
 }
 
@@ -224,11 +214,12 @@
   color: var(--syntax-type);
 }
 
+/* 范围滑块（自定义轨道，避免未定制原生外观） */
 .lab-range {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 5px;
+  height: 4px;
   border-radius: var(--radius-pill);
   background: var(--border-default);
   cursor: pointer;
@@ -237,27 +228,24 @@
 .lab-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   border-radius: var(--radius-pill);
   background: var(--accent);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 2px 6px rgba(15, 23, 42, 0.24);
+  border: 2px solid var(--surface-base);
+  box-shadow: 0 0 0 1px var(--border-default);
   transition: transform var(--duration-fast) var(--ease-out-expo);
 }
 
 .lab-range::-webkit-slider-thumb:hover {
-  transform: scale(1.14);
+  transform: scale(1.15);
 }
 
 .lab-range::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border: 0;
+  width: 14px;
+  height: 14px;
   border-radius: var(--radius-pill);
   background: var(--accent);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 2px 6px rgba(15, 23, 42, 0.24);
+  border: 2px solid var(--surface-base);
+  box-shadow: 0 0 0 1px var(--border-default);
 }

@@ -4,7 +4,6 @@ import { ALL_POSTS } from "../data/posts";
 import { EdgeGlobeCanvas } from "../components/EdgeGlobeCanvas";
 import { EdgeBenchLab } from "../components/EdgeBenchLab";
 import { SpringSandboxLab } from "../components/SpringSandboxLab";
-import { LiquidGlassSurface } from "../components/LiquidGlassSurface";
 import type { RouteView } from "../types/blog";
 import type { ThemeMode } from "../hooks/useTheme";
 import { routeToHref } from "../hooks/useRouter";
@@ -28,21 +27,24 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
 
   return (
     <div>
-      <section aria-label="首页主视觉" className="relative w-full overflow-hidden">
+      <section
+        aria-label="首页主视觉"
+        className="relative w-full overflow-hidden border-b border-line-subtle bg-canvas"
+      >
         <div className="absolute inset-0">
           <EdgeGlobeCanvas theme={theme} />
         </div>
 
-        <div className="pointer-events-none relative z-10 mx-auto flex min-h-[360px] max-w-5xl flex-col justify-center px-5 py-14 sm:min-h-[430px] sm:px-6">
+        <div className="pointer-events-none relative z-10 mx-auto flex min-h-[380px] max-w-6xl flex-col justify-center px-5 py-16 sm:min-h-[440px] sm:px-8">
           <h1 className="text-scale-hero max-w-lg font-bold text-ink">
             Ethan's Blog
           </h1>
         </div>
       </section>
 
-      <div className="mx-auto max-w-5xl space-y-16 px-5 pb-12 sm:px-6">
-        <section aria-labelledby="home-labs-heading">
-          <div className="mb-6 flex items-baseline justify-between gap-4">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <section aria-labelledby="home-labs-heading" className="py-14">
+          <div className="flex items-baseline justify-between gap-4 border-b border-line-subtle pb-4">
             <h2 id="home-labs-heading" className="text-scale-lg font-semibold text-ink">
               实验室
             </h2>
@@ -56,18 +58,21 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
             </a>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <LiquidGlassSurface variant="panel" className="p-6 sm:p-7">
+          <div className="grid divide-y divide-line-subtle lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+            <div className="py-8 lg:pr-10">
               <EdgeBenchLab compact />
-            </LiquidGlassSurface>
-            <LiquidGlassSurface variant="panel" className="p-6 sm:p-7">
+            </div>
+            <div className="py-8 lg:pl-10">
               <SpringSandboxLab compact />
-            </LiquidGlassSurface>
+            </div>
           </div>
         </section>
 
-        <section aria-labelledby="home-writing-heading">
-          <div className="mb-5 flex items-baseline justify-between gap-4">
+        <section
+          aria-labelledby="home-writing-heading"
+          className="border-t border-line-subtle py-14"
+        >
+          <div className="flex items-baseline justify-between gap-4 pb-6">
             <h2 id="home-writing-heading" className="text-scale-lg font-semibold text-ink">
               最新文章
             </h2>
@@ -89,24 +94,20 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
           </div>
 
           {!hasPosts ? (
-            <LiquidGlassSurface
-              variant="panel"
-              radius={20}
-              innerClassName="flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-scale-base text-ink-secondary"
-            >
+            <div className="flex flex-wrap items-center justify-between gap-3 border-y border-line-subtle py-6 text-scale-base text-ink-muted">
               <span>暂无已发布文章</span>
-              <span className="font-mono text-scale-xs text-ink-muted">
+              <span className="font-mono text-scale-xs">
                 src/content/notes/ · src/content/essays/
               </span>
-            </LiquidGlassSurface>
+            </div>
           ) : (
-            <div className="space-y-1.5">
+            <div className="divide-y divide-line-subtle border-y border-line-subtle">
               {latestPosts.map((post) => (
-                <article key={post.slug} className="group">
+                <article key={post.slug} className="group py-5">
                   <a
                     href={routeToHref({ page: "article", slug: post.slug })}
                     onClick={(e) => handleLink(e, { page: "article", slug: post.slug })}
-                    className="grid gap-2 rounded-2xl px-4 py-4 -mx-4 transition-colors hover:bg-base sm:grid-cols-[120px_1fr_auto] sm:items-baseline sm:gap-6"
+                    className="grid gap-2 sm:grid-cols-[120px_1fr_auto] sm:items-baseline sm:gap-6"
                   >
                     <time
                       dateTime={post.date}
@@ -117,7 +118,7 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
 
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="text-scale-xs font-medium text-accent">
+                        <span className="text-scale-xs text-accent">
                           {post.category === "note" ? "技术笔记" : "生活随笔"}
                         </span>
                         <h3 className="text-scale-md font-semibold text-ink transition-colors group-hover:text-accent">

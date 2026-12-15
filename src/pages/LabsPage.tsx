@@ -1,25 +1,20 @@
 import { EdgeBenchLab } from "../components/EdgeBenchLab";
 import { SpringSandboxLab } from "../components/SpringSandboxLab";
-import { LiquidGlassSurface } from "../components/LiquidGlassSurface";
 
 export function LabsPage() {
   return (
-    <div className="space-y-8">
-      <header>
+    <div className="space-y-12">
+      <header className="border-b border-line-subtle pb-5">
         <h1 className="text-scale-xl font-bold text-ink">实验室</h1>
       </header>
 
-      <div className="space-y-6">
-        <section id="edge-bench" className="scroll-mt-24">
-          <LiquidGlassSurface variant="panel" className="p-6 sm:p-8">
-            <EdgeBenchLab />
-          </LiquidGlassSurface>
+      <div className="divide-y divide-line-subtle">
+        <section id="edge-bench" className="scroll-mt-24 pb-12">
+          <EdgeBenchLab />
         </section>
 
-        <section id="spring-sandbox" className="scroll-mt-24">
-          <LiquidGlassSurface variant="panel" className="p-6 sm:p-8">
-            <SpringSandboxLab />
-          </LiquidGlassSurface>
+        <section id="spring-sandbox" className="scroll-mt-24 pt-12">
+          <SpringSandboxLab />
         </section>
       </div>
     </div>

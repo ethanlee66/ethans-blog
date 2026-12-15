@@ -1,6 +1,5 @@
 import type { MouseEvent } from "react";
 import { Command, Moon, Sun } from "lucide-react";
-import { LiquidGlassSurface } from "./LiquidGlassSurface";
 import type { RouteView } from "../types/blog";
 import type { ThemeMode } from "../hooks/useTheme";
 import { routeToHref } from "../hooks/useRouter";
@@ -46,97 +45,98 @@ export function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 px-4 pt-4 sm:px-6">
-      <div className="mx-auto max-w-5xl">
-        <LiquidGlassSurface
-          variant="nav"
-          radius={28}
-          innerClassName="flex h-14 items-center justify-between gap-3 px-4"
+    <header className="nav-glass sticky top-0 z-40 border-b border-line-subtle">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+        <a
+          href="/"
+          onClick={(e) => handleLinkClick(e, { page: "home" })}
+          className="inline-flex items-center text-scale-md font-semibold tracking-tight text-ink transition-colors hover:text-accent"
         >
-          <a
-            href="/"
-            onClick={(e) => handleLinkClick(e, { page: "home" })}
-            className="inline-flex shrink-0 items-center rounded-full px-2 py-1 text-scale-md font-semibold tracking-tight text-ink transition-colors hover:text-accent"
+          Ethan's Blog
+        </a>
+
+        <nav aria-label="主导航" className="hidden h-full items-center gap-7 md:flex">
+          {NAV_ITEMS.map((item) => {
+            const active = item.match(route);
+            return (
+              <a
+                key={item.label}
+                href={routeToHref(item.target)}
+                onClick={(e) => handleLinkClick(e, item.target)}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative inline-flex h-full items-center text-scale-base font-medium transition-colors",
+                  active ? "text-ink" : "text-ink-muted hover:text-ink"
+                )}
+              >
+                {item.label}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-0.5 bg-accent"
+                  />
+                )}
+              </a>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={onOpenCommand}
+            aria-label="打开命令面板"
+            className="ctrl-md inline-flex items-center gap-1.5 rounded-md px-2.5 text-scale-sm font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink cursor-pointer"
           >
-            Ethan's Blog
-          </a>
+            <Command className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="font-mono text-scale-sm text-ink-muted">⌘K</span>
+          </button>
 
-          <nav aria-label="主导航" className="hidden items-center gap-1 md:flex">
-            {NAV_ITEMS.map((item) => {
-              const active = item.match(route);
-              return (
-                <a
-                  key={item.label}
-                  href={routeToHref(item.target)}
-                  onClick={(e) => handleLinkClick(e, item.target)}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "ctrl-md inline-flex shrink-0 items-center rounded-full px-4 text-scale-base font-medium transition-all",
-                    active
-                      ? "glass-pill-active text-ink"
-                      : "text-ink-secondary hover:text-ink"
-                  )}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
-          </nav>
+          <span aria-hidden="true" className="h-3.5 w-px bg-line-subtle" />
 
-          <div className="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
-              onClick={onOpenCommand}
-              aria-label="打开命令面板"
-              className="ctrl-md inline-flex items-center gap-1.5 rounded-full px-3 text-scale-sm font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink cursor-pointer"
-            >
-              <Command className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="font-mono text-scale-sm text-ink-muted">⌘K</span>
-            </button>
+          <button
+            type="button"
+            onClick={handleThemeClick}
+            aria-label={theme === "dark" ? "切换到浅色主题" : "切换到深色主题"}
+            className="ctrl-md inline-flex w-8 items-center justify-center rounded-md text-ink-secondary transition-colors hover:bg-subtle hover:text-ink cursor-pointer"
+          >
+            {theme === "dark" ? (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
 
-            <button
-              type="button"
-              onClick={handleThemeClick}
-              aria-label={theme === "dark" ? "切换到浅色主题" : "切换到深色主题"}
-              className="ctrl-md inline-flex w-8 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-subtle hover:text-ink cursor-pointer"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Moon className="h-4 w-4" aria-hidden="true" />
+      <nav
+        aria-label="移动端主导航"
+        className="flex items-center gap-6 overflow-x-auto border-t border-line-subtle px-5 md:hidden"
+      >
+        {NAV_ITEMS.map((item) => {
+          const active = item.match(route);
+          return (
+            <a
+              key={item.label}
+              href={routeToHref(item.target)}
+              onClick={(e) => handleLinkClick(e, item.target)}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "relative shrink-0 py-2.5 text-scale-base font-medium transition-colors",
+                active ? "text-ink" : "text-ink-muted hover:text-ink"
               )}
-            </button>
-          </div>
-        </LiquidGlassSurface>
-      </div>
-
-      <div className="mx-auto mt-2 max-w-5xl md:hidden">
-        <LiquidGlassSurface
-          variant="nav"
-          radius={24}
-          innerClassName="p-1"
-        >
-          <nav aria-label="移动端主导航" className="flex w-full items-center gap-1">
-            {NAV_ITEMS.map((item) => {
-              const active = item.match(route);
-              return (
-                <a
-                  key={item.label}
-                  href={routeToHref(item.target)}
-                  onClick={(e) => handleLinkClick(e, item.target)}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "ctrl-sm inline-flex flex-1 items-center justify-center rounded-full px-3 text-scale-sm font-medium transition-all",
-                    active ? "glass-pill-active text-ink" : "text-ink-secondary hover:text-ink"
-                  )}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
-          </nav>
-        </LiquidGlassSurface>
-      </div>
+            >
+              {item.label}
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-0.5 bg-accent"
+                />
+              )}
+            </a>
+          );
+        })}
+      </nav>
     </header>
   );
 }

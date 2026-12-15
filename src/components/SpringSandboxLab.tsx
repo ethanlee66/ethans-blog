@@ -134,7 +134,7 @@ export function SpringSandboxLab({ compact = false }: SpringSandboxLabProps) {
   }, [stiffness, damping, mass]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-scale-md font-semibold text-ink">
@@ -153,7 +153,7 @@ export function SpringSandboxLab({ compact = false }: SpringSandboxLabProps) {
               key={preset.label}
               type="button"
               onClick={() => applyPreset(preset)}
-              className="ctrl-sm rounded-full px-3 text-scale-sm font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink cursor-pointer"
+              className="ctrl-sm rounded px-2 text-scale-sm font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink cursor-pointer"
             >
               {preset.label}
             </button>
@@ -165,18 +165,19 @@ export function SpringSandboxLab({ compact = false }: SpringSandboxLabProps) {
         type="button"
         onClick={triggerToggle}
         aria-label="触发弹簧振子切换位置"
-        className="group relative flex h-13 w-full items-center rounded-full bg-subtle/80 px-4 text-left transition-colors hover:bg-subtle cursor-pointer"
+        className="group relative flex h-14 w-full items-center border-y border-line-subtle text-left transition-colors hover:border-line-default cursor-pointer"
       >
+        <span className="pointer-events-none block h-px w-full bg-line-default" />
         <span
-          className="pointer-events-none absolute top-1/2 left-0 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent transition-transform group-hover:scale-110"
+          className="pointer-events-none absolute top-1/2 left-0 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent transition-transform group-hover:scale-110"
           style={{ left: `${puckPercent}%` }}
         />
-        <span className="pointer-events-none ml-auto text-scale-xs text-ink-muted">
+        <span className="pointer-events-none absolute right-0 bottom-1.5 text-scale-xs text-ink-muted">
           点击轨道激发脉冲
         </span>
       </button>
 
-      <div className={compact ? "space-y-5" : "grid gap-8 lg:grid-cols-[1.15fr_1fr]"}>
+      <div className={compact ? "space-y-4" : "grid gap-8 lg:grid-cols-[1.15fr_1fr]"}>
         <div>
           <div className="mb-1.5 flex items-center justify-between text-scale-xs">
             <span className="text-ink-muted">阶跃响应曲线</span>
@@ -186,7 +187,7 @@ export function SpringSandboxLab({ compact = false }: SpringSandboxLabProps) {
           </div>
           <svg
             viewBox="0 0 340 82"
-            className="h-22 w-full"
+            className="h-24 w-full"
             role="img"
             aria-label="弹簧阶跃响应位移曲线"
           >
@@ -195,14 +196,14 @@ export function SpringSandboxLab({ compact = false }: SpringSandboxLabProps) {
               y1="24"
               x2="332"
               y2="24"
-              stroke="var(--border-subtle)"
+              stroke="var(--border-default)"
               strokeDasharray="3 3"
               strokeWidth="1"
             />
             <polyline
               fill="none"
               stroke="var(--chart-2)"
-              strokeWidth="2.2"
+              strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
               points={curvePoints}
@@ -211,7 +212,7 @@ export function SpringSandboxLab({ compact = false }: SpringSandboxLabProps) {
         </div>
 
         <div className="flex flex-col justify-between gap-4">
-          <div className={compact ? "grid grid-cols-3 gap-4 pt-1" : "space-y-3.5"}>
+          <div className={compact ? "grid grid-cols-3 gap-4 border-t border-line-subtle pt-3" : "space-y-3.5"}>
             <label className="block">
               <div className="mb-1.5 flex items-center justify-between text-scale-sm">
                 <span className="text-ink-muted">刚度 k</span>
@@ -265,7 +266,7 @@ export function SpringSandboxLab({ compact = false }: SpringSandboxLabProps) {
             <button
               type="button"
               onClick={triggerToggle}
-              className="ctrl-md inline-flex items-center justify-center gap-2 rounded-full bg-subtle px-4 text-scale-sm font-medium text-ink transition-colors hover:bg-accent-soft hover:text-accent cursor-pointer"
+              className="ctrl-md inline-flex items-center justify-center gap-2 rounded-md border border-line-default px-3 text-scale-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               反向激发振子

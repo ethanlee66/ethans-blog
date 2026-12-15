@@ -163,9 +163,6 @@ export function EdgeGlobeCanvas({ theme }: EdgeGlobeCanvasProps) {
         accent: styles.getPropertyValue("--field-active").trim(),
         fg: styles.getPropertyValue("--text-primary").trim(),
         muted: styles.getPropertyValue("--text-muted").trim(),
-        sheenTop: styles.getPropertyValue("--globe-sheen-top").trim(),
-        sheenMid: styles.getPropertyValue("--globe-sheen-mid").trim(),
-        sheenEdge: styles.getPropertyValue("--globe-sheen-edge").trim(),
         sans: styles.getPropertyValue("--font-sans").trim() || "sans-serif",
         mono: styles.getPropertyValue("--font-mono").trim() || "monospace",
       };
@@ -203,31 +200,12 @@ export function EdgeGlobeCanvas({ theme }: EdgeGlobeCanvasProps) {
 
       const { cx, cy, radius } = getGeometry();
 
-      // 液态玻璃球体内部折射高光
-      const sphereGrad = ctx.createRadialGradient(
-        cx - radius * 0.34,
-        cy - radius * 0.36,
-        radius * 0.06,
-        cx,
-        cy,
-        radius
-      );
-      sphereGrad.addColorStop(0, palette.sheenTop);
-      sphereGrad.addColorStop(0.52, palette.sheenMid);
-      sphereGrad.addColorStop(1, palette.sheenEdge);
-
+      // 外轮廓圆环
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.fillStyle = sphereGrad;
-      ctx.globalAlpha = 0.92;
-      ctx.fill();
-
-      // 玻璃外缘折光边
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = palette.sheenTop;
-      ctx.globalAlpha = 0.65;
-      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = palette.major;
+      ctx.globalAlpha = 0.42;
+      ctx.lineWidth = 1;
       ctx.stroke();
 
       // 纬线（-60° ~ +60°）

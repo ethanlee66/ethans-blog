@@ -1,170 +1,129 @@
 /*
- * Apple Liquid Glass 设计语义令牌（配合 @samasante/liquid-glass 真实光学折射引擎）
- * 严格遵循 frontend-standards 字号阶梯（根字号 16px，最小 12px）：
+ * 全局设计语义令牌（单一真源）
+ * 深浅主题共享同一套字号、字重、行高与圆角体系，仅切换色值。
+ * 严格遵循 frontend-standards 字号阶梯（基于根字号 16px，常规界面最小 12px）：
  *   12px / 13px / 14px / 16px / 20px / 28px (+ 首屏展示标题 clamp)
  */
 
 :root {
   color-scheme: light;
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  /* 字体栈：系统原生中文优先，不依赖外链字体维持核心排版 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas,
     "Liberation Mono", monospace;
 
-  /* 语义字号阶梯（独立于 Tailwind 内置 --text-*） */
-  --fs-xs: 0.75rem;        /* 12px：标签、日期、元信息 */
-  --fs-sm: 0.8125rem;      /* 13px：辅助说明、紧凑控件 */
-  --fs-base: 0.875rem;     /* 14px：正文、导航、表单控件 */
-  --fs-md: 1rem;           /* 16px：面板标题、长文阅读正文 */
-  --fs-lg: 1.25rem;        /* 20px：区块二级标题、文章 h2 */
-  --fs-xl: 1.75rem;        /* 28px：页面主标题、核心指标 */
-  --fs-hero: clamp(2.75rem, 6vw, 4.5rem);
+  /* 语义字号阶梯（独立于 Tailwind 内置 --text-*，避免层叠覆盖） */
+  --fs-xs: 0.75rem;        /* 12px：表头、标签、徽标、时间、来源等元信息 */
+  --fs-sm: 0.8125rem;      /* 13px：辅助说明、页头副标题、紧凑按钮与次级控件 */
+  --fs-base: 0.875rem;     /* 14px：工具/面板正文、表单与常规导航控件 */
+  --fs-md: 1rem;           /* 16px：区块/面板/弹窗标题；长文档阅读正文 */
+  --fs-lg: 1.25rem;        /* 20px：二级区块标题、文章二级标题 */
+  --fs-xl: 1.75rem;        /* 28px：页面主标题、核心指标大数字 */
+  --fs-hero: clamp(2.5rem, 5.6vw, 4.25rem); /* 仅用于首屏展示型主视觉标题 */
 
+  /* 控件高度三档 */
   --control-h-sm: 28px;
   --control-h-md: 32px;
   --control-h-lg: 40px;
 
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 24px;
+  /* 圆角 */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --radius-pill: 9999px;
 
+  /* 动效 */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-fast: 140ms;
-  --duration-base: 220ms;
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
 
-  /* 浅色液态玻璃：高级珠光钛银与暖石光影基底（彻底去廉价饱和蓝） */
-  --surface-canvas: #eceef2;
-  --surface-base: rgba(255, 255, 255, 0.36);
-  --surface-subtle: rgba(255, 255, 255, 0.52);
-  --surface-elevated: rgba(255, 255, 255, 0.78);
-  --surface-glass: rgba(255, 255, 255, 0.3);
-  --surface-overlay: rgba(17, 19, 24, 0.28);
+  /* 浅色表面层级（编辑纸张暖白基底） */
+  --surface-canvas: #f7f6f2;
+  --surface-base: #fcfbf8;
+  --surface-subtle: #efede6;
+  --surface-elevated: #ffffff;
+  --surface-glass: rgba(247, 246, 242, 0.86);
+  --surface-overlay: rgba(17, 20, 24, 0.44);
 
-  --glass-nav-tint: rgba(255, 255, 255, 0.34);
-  --glass-panel-tint: rgba(255, 255, 255, 0.4);
-  --glass-pill-tint: rgba(255, 255, 255, 0.72);
-  --glass-rim: rgba(255, 255, 255, 0.82);
-  --glass-edge-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.92),
-    inset 0 -1px 0 rgba(17, 19, 24, 0.06),
-    0 14px 36px -14px rgba(17, 19, 24, 0.16);
-  --glass-pill-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 2px 10px -2px rgba(17, 19, 24, 0.12);
+  /* 文字层级（正文 WCAG AA >= 4.5:1） */
+  --text-primary: #14171c;
+  --text-secondary: #434954;
+  --text-muted: #656d7a;
+  --text-on-accent: #fcfbf8;
 
-  /* 浅色雕塑感钛银珠光背景色（无饱和蓝，提供清晰明暗褶皱供玻璃折射） */
-  --wall-base-top: #e8eaef;
-  --wall-base-mid: #f5f5f7;
-  --wall-base-bot: #e3e5ea;
-  --wall-wave-1: #bfc5cf;
-  --wall-wave-2: #d4d7de;
-  --wall-wave-3: #9da4b0;
-  --wall-wave-4: #e7dfd4;
-  --wall-wave-5: #ffffff;
+  /* 发丝线与描边 */
+  --border-subtle: rgba(20, 23, 28, 0.09);
+  --border-default: rgba(20, 23, 28, 0.16);
+  --border-strong: rgba(20, 23, 28, 0.28);
 
-  /* 文字层级（满足 WCAG AA） */
-  --text-primary: #18191c;
-  --text-secondary: #484c56;
-  --text-muted: #6e7380;
-  --text-on-accent: #ffffff;
-
-  --border-subtle: rgba(24, 25, 28, 0.08);
-  --border-default: rgba(24, 25, 28, 0.15);
-  --border-strong: rgba(24, 25, 28, 0.26);
-
-  /* 交互主色：克制石墨炭黑（Apple Pro 质感） */
-  --accent: #1d1d1f;
-  --accent-hover: #36383d;
-  --accent-soft: rgba(29, 29, 31, 0.08);
-  --focus-ring: color-mix(in srgb, var(--accent) 22%, transparent);
+  /* 交互主色（国际朱红 / 信号橙，独立于状态色与图表色） */
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
+  --accent-soft: rgba(194, 65, 12, 0.1);
+  --focus-ring: color-mix(in srgb, var(--accent) 28%, transparent);
 
   /* 状态语义色 */
   --status-success: #15803d;
-  --status-success-soft: rgba(21, 128, 61, 0.12);
+  --status-success-soft: rgba(21, 128, 61, 0.1);
   --status-warning: #a16207;
   --status-warning-soft: rgba(161, 98, 7, 0.12);
   --status-danger: #dc2626;
-  --status-danger-soft: rgba(220, 38, 38, 0.12);
+  --status-danger-soft: rgba(220, 38, 38, 0.1);
 
   /* 图表与实验曲线色（独立于交互主色） */
   --chart-1: #2563eb;
   --chart-2: #0d9488;
-  --chart-3: #6366f1;
+  --chart-3: #7c3aed;
   --chart-4: #db2777;
   --chart-5: #4f46e5;
 
-  /* 3D 液态玻璃球体（钛银水晶球） */
-  --field-grid: rgba(24, 25, 28, 0.13);
-  --field-vector: rgba(24, 25, 28, 0.26);
-  --field-active: #1d1d1f;
-  --globe-sheen-top: rgba(255, 255, 255, 0.88);
-  --globe-sheen-mid: rgba(216, 220, 228, 0.28);
-  --globe-sheen-edge: rgba(24, 25, 28, 0.08);
+  /* 交互场画布令牌 */
+  --field-grid: rgba(20, 23, 28, 0.14);
+  --field-vector: rgba(20, 23, 28, 0.32);
+  --field-active: #c2410c;
 
-  /* 语法高亮 */
-  --syntax-bg: rgba(255, 255, 255, 0.56);
-  --syntax-keyword: #0052a3;
+  /* 代码块语法高亮令牌 */
+  --syntax-bg: #f1efe9;
+  --syntax-keyword: #9a3412;
   --syntax-string: #15803d;
-  --syntax-number: #4338ca;
-  --syntax-comment: #526075;
-  --syntax-fn: #0f766e;
-  --syntax-type: #0369a1;
+  --syntax-number: #1d4ed8;
+  --syntax-comment: #6b7280;
+  --syntax-fn: #6d28d9;
+  --syntax-type: #0f766e;
 
-  --shadow-card: var(--glass-edge-shadow);
-  --shadow-popover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 24px 60px -14px rgba(15, 34, 66, 0.28),
-    0 0 0 1px rgba(255, 255, 255, 0.55);
+  /* 阴影预算：页内仅发丝线，重阴影仅留浮层 */
+  --shadow-card: 0 1px 2px rgba(20, 23, 28, 0.04);
+  --shadow-popover: 0 16px 38px -12px rgba(20, 23, 28, 0.2),
+    0 0 0 1px var(--border-subtle);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* 深色液态玻璃：深空钛黑 + 雕塑银灰光影（彻底去蓝） */
-  --surface-canvas: #0c0d10;
-  --surface-base: rgba(26, 28, 34, 0.42);
-  --surface-subtle: rgba(255, 255, 255, 0.09);
-  --surface-elevated: rgba(26, 28, 34, 0.8);
-  --surface-glass: rgba(26, 28, 34, 0.34);
-  --surface-overlay: rgba(5, 6, 8, 0.66);
+  /* 深色表面层级（不用纯黑 #000，逐级提亮 + 发丝高光边） */
+  --surface-canvas: #0e1014;
+  --surface-base: #14171d;
+  --surface-subtle: #1b1f27;
+  --surface-elevated: #212631;
+  --surface-glass: rgba(14, 16, 20, 0.84);
+  --surface-overlay: rgba(6, 8, 12, 0.68);
 
-  --glass-nav-tint: rgba(28, 30, 36, 0.38);
-  --glass-panel-tint: rgba(24, 26, 32, 0.44);
-  --glass-pill-tint: rgba(255, 255, 255, 0.14);
-  --glass-rim: rgba(255, 255, 255, 0.22);
-  --glass-edge-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.42),
-    0 18px 46px -14px rgba(0, 0, 0, 0.78);
-  --glass-pill-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    0 2px 12px -2px rgba(0, 0, 0, 0.55);
+  /* 深色文字（不用纯白 #fff） */
+  --text-primary: #e7e9ee;
+  --text-secondary: #a2aab8;
+  --text-muted: #7c8596;
+  --text-on-accent: #14171c;
 
-  /* 深色雕塑钛金光影（冷银与炭灰过渡，零饱和蓝） */
-  --wall-base-top: #090a0d;
-  --wall-base-mid: #13151a;
-  --wall-base-bot: #0b0c10;
-  --wall-wave-1: #2a2e38;
-  --wall-wave-2: #3c414f;
-  --wall-wave-3: #1f222a;
-  --wall-wave-4: #4b4844;
-  --wall-wave-5: #8a919e;
+  --border-subtle: rgba(231, 233, 238, 0.09);
+  --border-default: rgba(231, 233, 238, 0.16);
+  --border-strong: rgba(231, 233, 238, 0.28);
 
-  --text-primary: #f2f3f5;
-  --text-secondary: #b0b4be;
-  --text-muted: #828794;
-  --text-on-accent: #111216;
-
-  --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-default: rgba(255, 255, 255, 0.15);
-  --border-strong: rgba(255, 255, 255, 0.26);
-
-  --accent: #eceef2;
-  --accent-hover: #ffffff;
-  --accent-soft: rgba(236, 238, 242, 0.14);
-  --focus-ring: color-mix(in srgb, var(--accent) 30%, transparent);
+  --accent: #fb923c;
+  --accent-hover: #fdba74;
+  --accent-soft: rgba(251, 146, 60, 0.14);
+  --focus-ring: color-mix(in srgb, var(--accent) 34%, transparent);
 
   --status-success: #4ade80;
   --status-success-soft: rgba(74, 222, 128, 0.14);
@@ -179,29 +138,24 @@
   --chart-4: #f472b6;
   --chart-5: #818cf8;
 
-  --field-grid: rgba(242, 243, 245, 0.14);
-  --field-vector: rgba(242, 243, 245, 0.28);
-  --field-active: #eceef2;
-  --globe-sheen-top: rgba(255, 255, 255, 0.22);
-  --globe-sheen-mid: rgba(160, 168, 184, 0.1);
-  --globe-sheen-edge: rgba(0, 0, 0, 0.36);
+  --field-grid: rgba(231, 233, 238, 0.13);
+  --field-vector: rgba(231, 233, 238, 0.34);
+  --field-active: #fb923c;
 
-  --syntax-bg: rgba(12, 19, 32, 0.65);
-  --syntax-keyword: #60b5ff;
+  --syntax-bg: #11141a;
+  --syntax-keyword: #fb923c;
   --syntax-string: #4ade80;
-  --syntax-number: #93c5fd;
-  --syntax-comment: #8496b0;
-  --syntax-fn: #2dd4bf;
-  --syntax-type: #7dd3fc;
+  --syntax-number: #60a5fa;
+  --syntax-comment: #7c8596;
+  --syntax-fn: #c4b5fd;
+  --syntax-type: #2dd4bf;
 
-  --shadow-card: var(--glass-edge-shadow);
-  --shadow-popover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 24px 64px -14px rgba(0, 0, 0, 0.8),
-    0 0 0 1px rgba(255, 255, 255, 0.14);
+  --shadow-card: 0 0 0 1px var(--border-subtle);
+  --shadow-popover: 0 20px 44px -12px rgba(0, 0, 0, 0.62),
+    0 0 0 1px var(--border-default);
 }
 
-/* 根元素严格保持 16px，确保所有 rem 精确映射 */
+/* 根元素保持 16px 基准以保证 rem 精确映射，正文默认 14px 施加于 body */
 html {
   font-size: 16px;
   margin: 0;
@@ -222,6 +176,7 @@ body {
   overflow-x: clip;
 }
 
+/* 表单控件继承字体（禁止使用 font: inherit 简写） */
 button,
 input,
 textarea,
@@ -229,15 +184,18 @@ select {
   font-family: inherit;
 }
 
+/* 等宽数字对齐（不以 font-mono 替代） */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
+/* 全局焦点环（禁止裸写 outline: none） */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
+/* 复合输入容器把焦点态转移到外层，避免内部裸输入框再套第二层框 */
 .input-shell:focus-within {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--focus-ring);
@@ -249,6 +207,7 @@ select {
 
 .input-shell input:focus-visible, .command-shell input:focus-visible { outline: none; }
 
+/* View Transitions 主题径向切换动效 */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -264,15 +223,9 @@ select {
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :root {
-    --glass-nav-tint: #ffffff;
-    --glass-panel-tint: #ffffff;
-    --surface-elevated: #ffffff;
-  }
+  :root,
   [data-theme="dark"] {
-    --glass-nav-tint: #131c2e;
-    --glass-panel-tint: #131c2e;
-    --surface-elevated: #131c2e;
+    --surface-glass: var(--surface-elevated);
   }
 }
 

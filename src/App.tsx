@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navbar } from "./components/Navbar";
 import { CommandPalette } from "./components/CommandPalette";
-import { AmbientWallpaper } from "./components/AmbientWallpaper";
 import { HomePage } from "./pages/HomePage";
 import { WritingPage } from "./pages/WritingPage";
 import { ArticlePage } from "./pages/ArticlePage";
@@ -26,8 +25,7 @@ export function App() {
   }, [toastMessage]);
 
   return (
-    <div className="relative flex min-h-[100dvh] flex-col text-ink">
-      <AmbientWallpaper />
+    <div className="flex min-h-[100dvh] flex-col bg-canvas text-ink">
       <Navbar
         route={route}
         theme={theme}
@@ -40,7 +38,7 @@ export function App() {
         {route.page === "home" ? (
           <HomePage theme={theme} onNavigate={navigate} />
         ) : (
-          <div className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-6 sm:py-12">
+          <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
             {route.page === "writing" && (
               <WritingPage
                 key={route.category ?? "all"}
@@ -60,8 +58,8 @@ export function App() {
         )}
       </main>
 
-      <footer className="py-10">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 text-scale-xs text-ink-muted sm:px-6">
+      <footer className="border-t border-line-subtle">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-scale-xs text-ink-muted sm:px-8">
           <div className="tabular-nums">© {new Date().getFullYear()} Ethan's Blog</div>
           <button
             type="button"
