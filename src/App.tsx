@@ -34,27 +34,32 @@ export function App() {
         onOpenCommand={() => setCommandOpen(true)}
       />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 sm:py-12">
-        {route.page === "home" && <HomePage theme={theme} onNavigate={navigate} />}
-        {route.page === "writing" && (
-          <WritingPage
-            key={route.category ?? "all"}
-            initialCategory={route.category}
-            onNavigate={navigate}
-          />
+      <main className="flex-1 w-full">
+        {route.page === "home" ? (
+          <HomePage theme={theme} onNavigate={navigate} />
+        ) : (
+          <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+            {route.page === "writing" && (
+              <WritingPage
+                key={route.category ?? "all"}
+                initialCategory={route.category}
+                onNavigate={navigate}
+              />
+            )}
+            {route.page === "article" && (
+              <ArticlePage
+                slug={route.slug}
+                onNavigate={navigate}
+                onNotify={showToast}
+              />
+            )}
+            {route.page === "labs" && <LabsPage />}
+          </div>
         )}
-        {route.page === "article" && (
-          <ArticlePage
-            slug={route.slug}
-            onNavigate={navigate}
-            onNotify={showToast}
-          />
-        )}
-        {route.page === "labs" && <LabsPage />}
       </main>
 
       <footer className="border-t border-line-subtle">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-scale-xs text-ink-muted sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-scale-xs text-ink-muted sm:px-8">
           <div className="tabular-nums">© {new Date().getFullYear()} Ethan's Blog</div>
           <button
             type="button"

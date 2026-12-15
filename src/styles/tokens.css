@@ -19,7 +19,7 @@
   --text-md: 1rem;         /* 16px：长文档阅读正文、区块标题 */
   --text-lg: 1.25rem;      /* 20px：二级页面标题、卡片主标题 */
   --text-xl: 1.75rem;      /* 28px：核心指标大数字、文章主标题 */
-  --text-hero: clamp(2rem, 4.2vw, 3.25rem); /* 仅用于首屏展示型主视觉标题 */
+  --text-hero: clamp(2.65rem, 6.2vw, 4.75rem); /* 仅用于首屏展示型主视觉标题 */
 
   /* 控件高度三档 */
   --control-h-sm: 28px;

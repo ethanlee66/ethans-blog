@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { RotateCcw, Sliders } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 
 interface SpringPreset {
   label: string;
@@ -8,23 +8,28 @@ interface SpringPreset {
   mass: number;
 }
 
+interface SpringSandboxLabProps {
+  compact?: boolean;
+  indexCode?: string;
+}
+
 const PRESETS: SpringPreset[] = [
   { label: "清脆回弹", stiffness: 280, damping: 18, mass: 1 },
   { label: "临界阻尼", stiffness: 220, damping: 30, mass: 1 },
   { label: "沉稳厚重", stiffness: 140, damping: 24, mass: 2.2 },
 ];
 
-export function SpringSandboxLab() {
+export function SpringSandboxLab({ compact = false, indexCode }: SpringSandboxLabProps) {
   const [stiffness, setStiffness] = useState(260);
   const [damping, setDamping] = useState(18);
   const [mass, setMass] = useState(1.0);
   const [targetRight, setTargetRight] = useState(false);
-  const [puckPercent, setPuckPercent] = useState(14);
+  const [puckPercent, setPuckPercent] = useState(12);
 
   const simRef = useRef({
-    pos: 14,
+    pos: 12,
     vel: 0,
-    target: 14,
+    target: 12,
     rafId: null as number | null,
     lastTime: 0,
   });
@@ -83,7 +88,7 @@ export function SpringSandboxLab() {
   const triggerToggle = () => {
     const next = !targetRight;
     setTargetRight(next);
-    simRef.current.target = next ? 86 : 14;
+    simRef.current.target = next ? 88 : 12;
     startLoop();
   };
 
@@ -93,7 +98,7 @@ export function SpringSandboxLab() {
     setMass(preset.mass);
     const next = !targetRight;
     setTargetRight(next);
-    simRef.current.target = next ? 86 : 14;
+    simRef.current.target = next ? 88 : 12;
     startLoop();
   };
 
@@ -103,7 +108,7 @@ export function SpringSandboxLab() {
       ? { label: "欠阻尼 · 带回弹", tone: "text-chart-2" }
       : zeta <= 1.12
         ? { label: "临界阻尼 · 最快收敛", tone: "text-ok" }
-        : { label: "过阻尼 · 平滑无超调", tone: "text-warn" };
+        : { label: "过阻尼 · 无超调", tone: "text-warn" };
 
   const curvePoints = useMemo(() => {
     const steps = 90;
@@ -111,10 +116,10 @@ export function SpringSandboxLab() {
     let pos = 0;
     let vel = 0;
     const width = 340;
-    const height = 84;
-    const padX = 10;
+    const height = 82;
+    const padX = 8;
     const baseY = 66;
-    const targetY = 26;
+    const targetY = 24;
 
     const pts: string[] = [];
     for (let i = 0; i <= steps; i++) {
@@ -130,26 +135,29 @@ export function SpringSandboxLab() {
   }, [stiffness, damping, mass]);
 
   return (
-    <div className="border border-line-subtle rounded-lg bg-base p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line-subtle">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <Sliders className="h-4 w-4 text-accent" aria-hidden="true" />
-            <h3 className="text-scale-md font-semibold text-ink">
-              二阶弹簧物理沙盒
-            </h3>
-          </div>
-          <p className="mt-1 text-scale-sm text-ink-secondary">
-            半隐式欧拉实时求解，调整参数后点击轨道观察振子响应与阻尼比曲线。
-          </p>
+          {indexCode && (
+            <div className="font-mono text-scale-xs text-ink-muted">{indexCode}</div>
+          )}
+          <h3 className="mt-0.5 text-scale-lg font-semibold text-ink">
+            二阶弹簧物理沙盒
+          </h3>
+          {!compact && (
+            <p className="mt-1 text-scale-sm text-ink-secondary">
+              半隐式欧拉实时求解，调整参数后点击轨道激发脉冲。
+            </p>
+          )}
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
+
+        <div className="flex flex-wrap items-center gap-1">
           {PRESETS.map((preset) => (
             <button
               key={preset.label}
               type="button"
               onClick={() => applyPreset(preset)}
-              className="ctrl-sm rounded-md border border-line-default bg-canvas px-2.5 text-scale-xs font-medium text-ink-secondary transition-colors hover:border-line-strong hover:text-ink cursor-pointer"
+              className="ctrl-sm rounded px-2 text-scale-xs font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink cursor-pointer"
             >
               {preset.label}
             </button>
@@ -157,63 +165,61 @@ export function SpringSandboxLab() {
         </div>
       </div>
 
-      <div className="mt-4 grid gap-5 lg:grid-cols-[1.15fr_1fr]">
-        <div className="space-y-3">
-          <button
-            type="button"
-            onClick={triggerToggle}
-            aria-label="触发弹簧振子切换位置"
-            className="relative flex h-16 w-full items-center rounded-md border border-line-subtle bg-subtle/60 px-4 text-left transition-colors hover:border-line-default cursor-pointer"
-          >
-            <span className="pointer-events-none block h-px w-full bg-line-default" />
-            <span
-              className="pointer-events-none absolute top-1/2 left-0 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-sm"
-              style={{ left: `${puckPercent}%` }}
-            />
-            <span className="pointer-events-none absolute right-3 bottom-1.5 text-scale-xs text-ink-muted">
-              点击轨道激发脉冲
-            </span>
-          </button>
+      <button
+        type="button"
+        onClick={triggerToggle}
+        aria-label="触发弹簧振子切换位置"
+        className="group relative flex h-14 w-full items-center border-y border-line-subtle text-left transition-colors hover:border-line-default cursor-pointer"
+      >
+        <span className="pointer-events-none block h-px w-full bg-line-default" />
+        <span
+          className="pointer-events-none absolute top-1/2 left-0 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent transition-transform group-hover:scale-110"
+          style={{ left: `${puckPercent}%` }}
+        />
+        <span className="pointer-events-none absolute right-0 bottom-1.5 text-scale-xs text-ink-muted">
+          点击轨道激发脉冲
+        </span>
+      </button>
 
-          <div className="rounded-md bg-subtle/50 px-3 py-2">
-            <div className="mb-1 flex items-center justify-between text-scale-xs">
-              <span className="text-ink-muted">阶跃响应曲线（1.44 s 窗口）</span>
-              <span className={`font-medium tabular-nums ${regime.tone}`}>
-                ζ = {zeta.toFixed(2)} · {regime.label}
-              </span>
-            </div>
-            <svg
-              viewBox="0 0 340 84"
-              className="h-20 w-full"
-              role="img"
-              aria-label="弹簧阶跃响应位移曲线"
-            >
-              <line
-                x1="10"
-                y1="26"
-                x2="330"
-                y2="26"
-                stroke="var(--border-default)"
-                strokeDasharray="3 3"
-                strokeWidth="1"
-              />
-              <polyline
-                fill="none"
-                stroke="var(--chart-2)"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={curvePoints}
-              />
-            </svg>
+      <div className={compact ? "space-y-4" : "grid gap-8 lg:grid-cols-[1.15fr_1fr]"}>
+        <div>
+          <div className="mb-1.5 flex items-center justify-between text-scale-xs">
+            <span className="text-ink-muted">阶跃响应曲线</span>
+            <span className={`font-medium tabular-nums ${regime.tone}`}>
+              ζ = {zeta.toFixed(2)} · {regime.label}
+            </span>
           </div>
+          <svg
+            viewBox="0 0 340 82"
+            className="h-24 w-full"
+            role="img"
+            aria-label="弹簧阶跃响应位移曲线"
+          >
+            <line
+              x1="8"
+              y1="24"
+              x2="332"
+              y2="24"
+              stroke="var(--border-default)"
+              strokeDasharray="3 3"
+              strokeWidth="1"
+            />
+            <polyline
+              fill="none"
+              stroke="var(--chart-2)"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              points={curvePoints}
+            />
+          </svg>
         </div>
 
-        <div className="flex flex-col justify-between gap-3">
-          <div className="space-y-3">
+        <div className="flex flex-col justify-between gap-4">
+          <div className={compact ? "grid grid-cols-3 gap-4 border-t border-line-subtle pt-3" : "space-y-3.5"}>
             <label className="block">
-              <div className="mb-1.5 flex items-center justify-between text-scale-sm">
-                <span className="text-ink-secondary">刚度 (Stiffness)</span>
+              <div className="mb-1.5 flex items-center justify-between text-scale-xs">
+                <span className="text-ink-muted">刚度 k</span>
                 <span className="font-medium text-ink tabular-nums">{stiffness}</span>
               </div>
               <input
@@ -228,8 +234,8 @@ export function SpringSandboxLab() {
             </label>
 
             <label className="block">
-              <div className="mb-1.5 flex items-center justify-between text-scale-sm">
-                <span className="text-ink-secondary">阻尼 (Damping)</span>
+              <div className="mb-1.5 flex items-center justify-between text-scale-xs">
+                <span className="text-ink-muted">阻尼 c</span>
                 <span className="font-medium text-ink tabular-nums">{damping}</span>
               </div>
               <input
@@ -244,8 +250,8 @@ export function SpringSandboxLab() {
             </label>
 
             <label className="block">
-              <div className="mb-1.5 flex items-center justify-between text-scale-sm">
-                <span className="text-ink-secondary">质量 (Mass)</span>
+              <div className="mb-1.5 flex items-center justify-between text-scale-xs">
+                <span className="text-ink-muted">质量 m</span>
                 <span className="font-medium text-ink tabular-nums">{mass.toFixed(1)}</span>
               </div>
               <input
@@ -260,14 +266,16 @@ export function SpringSandboxLab() {
             </label>
           </div>
 
-          <button
-            type="button"
-            onClick={triggerToggle}
-            className="ctrl-md inline-flex items-center justify-center gap-2 rounded-md border border-line-default bg-canvas px-3 text-scale-sm font-medium text-ink transition-colors hover:border-line-strong hover:bg-subtle cursor-pointer"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            反向激发振子
-          </button>
+          {!compact && (
+            <button
+              type="button"
+              onClick={triggerToggle}
+              className="ctrl-md inline-flex items-center justify-center gap-2 rounded-md border border-line-default px-3 text-scale-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              反向激发振子
+            </button>
+          )}
         </div>
       </div>
     </div>
