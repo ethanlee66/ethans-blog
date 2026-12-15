@@ -154,50 +154,60 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
           </a>
         </div>
 
-        <div className="divide-y divide-line-subtle border-y border-line-subtle">
-          {latestPosts.map((post) => (
-            <article key={post.slug} className="group py-5">
-              <a
-                href={routeToHref({ page: "article", slug: post.slug })}
-                onClick={(e) => handleLink(e, { page: "article", slug: post.slug })}
-                className="grid gap-2 sm:grid-cols-[120px_1fr_auto] sm:items-baseline sm:gap-6"
-              >
-                <div className="flex items-center gap-2 text-scale-xs text-ink-muted tabular-nums">
-                  <time dateTime={post.date}>{post.date}</time>
-                </div>
-
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={cn(
-                        "inline-flex items-center rounded px-1.5 py-0.5 text-scale-xs font-medium",
-                        post.category === "note"
-                          ? "bg-accent-soft text-accent"
-                          : "bg-subtle text-ink-secondary"
-                      )}
-                    >
-                      {post.category === "note" ? "技术笔记" : "生活随笔"}
-                    </span>
-                    <h3 className="text-scale-md font-semibold text-ink transition-colors group-hover:text-accent">
-                      {post.title}
-                    </h3>
+        {latestPosts.length === 0 ? (
+          <div className="border-y border-line-subtle py-10 text-center">
+            <p className="text-scale-base font-medium text-ink">暂无文章</p>
+            <p className="mt-1 text-scale-sm text-ink-muted">
+              在 <code className="font-mono">src/content/notes/</code> 或{" "}
+              <code className="font-mono">src/content/essays/</code> 添加 Markdown 文件即可发布。
+            </p>
+          </div>
+        ) : (
+          <div className="divide-y divide-line-subtle border-y border-line-subtle">
+            {latestPosts.map((post) => (
+              <article key={post.slug} className="group py-5">
+                <a
+                  href={routeToHref({ page: "article", slug: post.slug })}
+                  onClick={(e) => handleLink(e, { page: "article", slug: post.slug })}
+                  className="grid gap-2 sm:grid-cols-[120px_1fr_auto] sm:items-baseline sm:gap-6"
+                >
+                  <div className="flex items-center gap-2 text-scale-xs text-ink-muted tabular-nums">
+                    <time dateTime={post.date}>{post.date}</time>
                   </div>
-                  <p className="mt-1.5 text-scale-base text-ink-secondary line-clamp-2">
-                    {post.summary}
-                  </p>
-                </div>
 
-                <div className="flex items-center gap-1.5 text-scale-xs text-ink-muted tabular-nums sm:justify-end">
-                  <span>{post.readingMinutes} 分钟</span>
-                  <ArrowUpRight
-                    className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
-                    aria-hidden="true"
-                  />
-                </div>
-              </a>
-            </article>
-          ))}
-        </div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={cn(
+                          "inline-flex items-center rounded px-1.5 py-0.5 text-scale-xs font-medium",
+                          post.category === "note"
+                            ? "bg-accent-soft text-accent"
+                            : "bg-subtle text-ink-secondary"
+                        )}
+                      >
+                        {post.category === "note" ? "技术笔记" : "生活随笔"}
+                      </span>
+                      <h3 className="text-scale-md font-semibold text-ink transition-colors group-hover:text-accent">
+                        {post.title}
+                      </h3>
+                    </div>
+                    <p className="mt-1.5 text-scale-base text-ink-secondary line-clamp-2">
+                      {post.summary}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 text-scale-xs text-ink-muted tabular-nums sm:justify-end">
+                    <span>{post.readingMinutes} 分钟</span>
+                    <ArrowUpRight
+                      className="h-3.5 w-3.5 text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </a>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
       <section aria-labelledby="labs-teaser-heading">

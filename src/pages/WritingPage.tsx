@@ -92,43 +92,53 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="按标签筛选">
-          <button
-            type="button"
-            aria-pressed={selectedTag === null}
-            onClick={() => setSelectedTag(null)}
-            className={cn(
-              "ctrl-sm rounded-md px-2.5 text-scale-xs font-medium transition-colors cursor-pointer",
-              selectedTag === null
-                ? "bg-subtle text-ink"
-                : "text-ink-muted hover:bg-subtle hover:text-ink"
-            )}
-          >
-            全部标签
-          </button>
-          {allTags.map((tag) => {
-            const active = selectedTag === tag;
-            return (
-              <button
-                key={tag}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setSelectedTag(active ? null : tag)}
-                className={cn(
-                  "ctrl-sm rounded-md px-2.5 text-scale-xs font-medium transition-colors cursor-pointer",
-                  active
-                    ? "bg-accent-soft text-accent"
-                    : "text-ink-secondary hover:bg-subtle hover:text-ink"
-                )}
-              >
-                {tag}
-              </button>
-            );
-          })}
-        </div>
+        {allTags.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="按标签筛选">
+            <button
+              type="button"
+              aria-pressed={selectedTag === null}
+              onClick={() => setSelectedTag(null)}
+              className={cn(
+                "ctrl-sm rounded-md px-2.5 text-scale-xs font-medium transition-colors cursor-pointer",
+                selectedTag === null
+                  ? "bg-subtle text-ink"
+                  : "text-ink-muted hover:bg-subtle hover:text-ink"
+              )}
+            >
+              全部标签
+            </button>
+            {allTags.map((tag) => {
+              const active = selectedTag === tag;
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedTag(active ? null : tag)}
+                  className={cn(
+                    "ctrl-sm rounded-md px-2.5 text-scale-xs font-medium transition-colors cursor-pointer",
+                    active
+                      ? "bg-accent-soft text-accent"
+                      : "text-ink-secondary hover:bg-subtle hover:text-ink"
+                  )}
+                >
+                  {tag}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      {filtered.length === 0 ? (
+      {ALL_POSTS.length === 0 ? (
+        <div className="border-y border-line-subtle py-12 text-center">
+          <p className="text-scale-base font-medium text-ink">暂无文章</p>
+          <p className="mt-1 text-scale-sm text-ink-muted">
+            在 <code className="font-mono">src/content/notes/</code> 或{" "}
+            <code className="font-mono">src/content/essays/</code> 添加 Markdown 文件即可发布。
+          </p>
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-line-subtle bg-base px-6 py-12 text-center">
           <p className="text-scale-base font-medium text-ink">没有符合当前条件的文章</p>
           <p className="mt-1 text-scale-sm text-ink-secondary">
