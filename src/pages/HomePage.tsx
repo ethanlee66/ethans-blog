@@ -2,37 +2,28 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { ALL_POSTS } from "../data/posts";
 import {
-  InteractiveFieldCanvas,
-  type FieldTelemetry,
-} from "../components/InteractiveFieldCanvas";
+  TopographicCanvas,
+  type TopoTelemetry,
+} from "../components/TopographicCanvas";
 import { EdgeBenchLab } from "../components/EdgeBenchLab";
 import { SpringSandboxLab } from "../components/SpringSandboxLab";
 import { fetchEdgeTelemetry } from "../services/edgeApi";
-import type { EdgeTelemetry, FieldMode, RouteView } from "../types/blog";
+import type { EdgeTelemetry, RouteView } from "../types/blog";
 import type { ThemeMode } from "../hooks/useTheme";
 import { routeToHref } from "../hooks/useRouter";
-import { cn } from "../utils/cn";
 
 interface HomePageProps {
   theme: ThemeMode;
   onNavigate: (next: RouteView) => void;
 }
 
-const FIELD_MODES: { value: FieldMode; label: string }[] = [
-  { value: "gravity", label: "引力点阵" },
-  { value: "vector", label: "磁场向量" },
-  { value: "ripple", label: "等高波纹" },
-  { value: "still", label: "静默" },
-];
-
 export function HomePage({ theme, onNavigate }: HomePageProps) {
-  const [fieldMode, setFieldMode] = useState<FieldMode>("gravity");
   const [edge, setEdge] = useState<EdgeTelemetry | null>(null);
-  const [fieldHud, setFieldHud] = useState<FieldTelemetry>({
+  const [topoHud, setTopoHud] = useState<TopoTelemetry>({
     x: null,
     y: null,
-    cols: 0,
-    rows: 0,
+    elevation: null,
+    levels: 9,
     active: false,
   });
 
@@ -60,18 +51,14 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
   return (
     <div>
       <section
-        aria-label="全宽交互主视觉"
+        aria-label="等高线地形交互主视觉"
         className="relative w-full overflow-hidden border-b border-line-subtle bg-canvas"
       >
         <div className="absolute inset-0">
-          <InteractiveFieldCanvas
-            mode={fieldMode}
-            theme={theme}
-            onTelemetry={setFieldHud}
-          />
+          <TopographicCanvas theme={theme} onTelemetry={setTopoHud} />
         </div>
 
-        <div className="pointer-events-none relative z-10 mx-auto flex min-h-[430px] max-w-6xl flex-col justify-between px-5 pt-12 pb-6 sm:min-h-[500px] sm:px-8 sm:pt-16">
+        <div className="pointer-events-none relative z-10 mx-auto flex min-h-[420px] max-w-6xl flex-col justify-end px-5 pt-20 pb-14 sm:min-h-[480px] sm:px-8 sm:pt-24 sm:pb-16">
           <div className="grid gap-10 lg:grid-cols-[1fr_240px] lg:items-end">
             <div>
               <div className="inline-flex items-center gap-2 font-mono text-scale-xs text-ink-secondary tabular-nums">
@@ -128,17 +115,17 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
                 </dd>
               </div>
               <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-scale-xs text-ink-muted">MATRIX</dt>
+                <dt className="text-scale-xs text-ink-muted">CONTOUR</dt>
                 <dd className="font-mono text-scale-xs font-medium text-ink tabular-nums">
-                  {fieldHud.cols > 0 ? `${fieldHud.cols} × ${fieldHud.rows}` : "—"}
+                  {topoHud.levels} ISO
                 </dd>
               </div>
               <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-scale-xs text-ink-muted">CURSOR</dt>
+                <dt className="text-scale-xs text-ink-muted">ELEV</dt>
                 <dd className="font-mono text-scale-xs font-medium text-ink tabular-nums">
-                  {fieldHud.active && fieldHud.x !== null && fieldHud.y !== null
-                    ? `${fieldHud.x}, ${fieldHud.y}`
-                    : "IDLE"}
+                  {topoHud.active && topoHud.elevation !== null
+                    ? `${topoHud.elevation >= 0 ? "+" : ""}${topoHud.elevation.toFixed(2)}`
+                    : "REST"}
                 </dd>
               </div>
               <div className="flex items-baseline justify-between gap-4">
@@ -148,42 +135,6 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
                 </dd>
               </div>
             </dl>
-          </div>
-
-          <div className="pointer-events-auto mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line-subtle pt-4">
-            <span className="text-scale-xs text-ink-muted">
-              移动光标或点击任意区域激发物理场
-            </span>
-
-            <div
-              role="group"
-              aria-label="交互画布模式切换"
-              className="flex flex-wrap items-center gap-4"
-            >
-              {FIELD_MODES.map((item) => {
-                const active = fieldMode === item.value;
-                return (
-                  <button
-                    key={item.value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setFieldMode(item.value)}
-                    className={cn(
-                      "relative pb-1 text-scale-sm font-medium transition-colors cursor-pointer",
-                      active ? "text-accent" : "text-ink-muted hover:text-ink"
-                    )}
-                  >
-                    {item.label}
-                    {active && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-[1.5px] bg-accent"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
           </div>
         </div>
       </section>

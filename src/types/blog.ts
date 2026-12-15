@@ -1,7 +1,5 @@
 export type PostCategory = "note" | "essay";
 
-export type FieldMode = "vector" | "gravity" | "ripple" | "still";
-
 export type RouteView =
   | { page: "home" }
   | { page: "writing"; category?: PostCategory | "all" }
