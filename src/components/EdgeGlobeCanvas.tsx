@@ -129,13 +129,14 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
     let rotX = defaultRotX;
     let velY = 0;
     let velX = 0;
-    let targetRotY = defaultRotY;
     let targetRotX = defaultRotX;
     let dragging = false;
+    let hovering = false;
     let lastDragX = 0;
     let lastDragY = 0;
-    let useTarget = false;
+    let lastFrameTime = performance.now();
     let rafId: number | null = null;
+    const autoSpinRadPerSec = -0.14;
 
     const readPalette = () => {
       const styles = getComputedStyle(document.documentElement);
@@ -160,19 +161,22 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
       return { cx, cy, radius: Math.max(96, radius) };
     };
 
-    const drawFrame = (): boolean => {
+    const drawFrame = (now: number): boolean => {
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = now;
+
       ctx.clearRect(0, 0, width, height);
 
-      if (!dragging) {
-        if (useTarget) {
-          rotY += (targetRotY - rotY) * 0.1;
-          rotX += (targetRotX - rotX) * 0.1;
+      if (!dragging && !reducedMotion) {
+        rotY += velY + (hovering ? autoSpinRadPerSec * 0.35 : autoSpinRadPerSec) * dt;
+        if (hovering) {
+          rotX += (targetRotX - rotX) * 0.08;
         } else {
-          rotY += velY;
           rotX = Math.max(-0.85, Math.min(0.85, rotX + velX));
-          velY *= 0.92;
-          velX *= 0.92;
+          rotX += (defaultRotX - rotX) * 0.015;
         }
+        velY *= 0.93;
+        velX *= 0.93;
       }
 
       const { cx, cy, radius } = getGeometry();
@@ -291,17 +295,21 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
 
       ctx.globalAlpha = 1;
 
-      if (dragging) return true;
-      if (useTarget) {
-        return Math.abs(targetRotY - rotY) > 0.0015 || Math.abs(targetRotX - rotX) > 0.0015;
+      return !reducedMotion && !document.hidden;
+    };
+
+    const stopLoop = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
       }
-      return Math.abs(velY) > 0.0004 || Math.abs(velX) > 0.0004;
     };
 
     const schedule = () => {
-      if (rafId !== null || reducedMotion) return;
-      const tick = () => {
-        const keepRunning = drawFrame();
+      if (rafId !== null || reducedMotion || document.hidden) return;
+      lastFrameTime = performance.now();
+      const tick = (now: number) => {
+        const keepRunning = drawFrame(now);
         if (keepRunning) {
           rafId = requestAnimationFrame(tick);
         } else {
@@ -319,13 +327,13 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       palette = readPalette();
-      drawFrame();
+      drawFrame(performance.now());
+      schedule();
     };
 
     const handlePointerDown = (event: PointerEvent) => {
       if (reducedMotion) return;
       dragging = true;
-      useTarget = false;
       velY = 0;
       velX = 0;
       lastDragX = event.clientX;
@@ -349,13 +357,15 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
         return;
       }
 
+      hovering = true;
       const rect = canvas.getBoundingClientRect();
-      const nx = (event.clientX - rect.left) / rect.width - 0.5;
       const ny = (event.clientY - rect.top) / rect.height - 0.5;
-      useTarget = true;
-      targetRotY = defaultRotY + nx * 0.85;
-      targetRotX = Math.max(-0.65, Math.min(0.65, defaultRotX + ny * 0.42));
+      targetRotX = Math.max(-0.6, Math.min(0.6, defaultRotX + ny * 0.36));
       schedule();
+    };
+
+    const handlePointerLeave = () => {
+      hovering = false;
     };
 
     const handlePointerUp = (event: PointerEvent) => {
@@ -367,22 +377,34 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
       schedule();
     };
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else {
+        schedule();
+      }
+    };
+
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     resize();
 
     canvas.addEventListener("pointerdown", handlePointerDown);
     canvas.addEventListener("pointermove", handlePointerMove);
+    canvas.addEventListener("pointerleave", handlePointerLeave);
     canvas.addEventListener("pointerup", handlePointerUp);
     canvas.addEventListener("pointercancel", handlePointerUp);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       observer.disconnect();
       canvas.removeEventListener("pointerdown", handlePointerDown);
       canvas.removeEventListener("pointermove", handlePointerMove);
+      canvas.removeEventListener("pointerleave", handlePointerLeave);
       canvas.removeEventListener("pointerup", handlePointerUp);
       canvas.removeEventListener("pointercancel", handlePointerUp);
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      stopLoop();
     };
   }, [theme, activeColo]);
 
