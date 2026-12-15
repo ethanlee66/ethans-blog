@@ -1,0 +1,251 @@
+@import "./tokens.css";
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --color-canvas: var(--surface-canvas);
+  --color-base: var(--surface-base);
+  --color-subtle: var(--surface-subtle);
+  --color-elevated: var(--surface-elevated);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-on-accent: var(--text-on-accent);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-line-subtle: var(--border-subtle);
+  --color-line-default: var(--border-default);
+  --color-line-strong: var(--border-strong);
+  --color-ok: var(--status-success);
+  --color-ok-soft: var(--status-success-soft);
+  --color-warn: var(--status-warning);
+  --color-warn-soft: var(--status-warning-soft);
+  --color-danger: var(--status-danger);
+  --color-danger-soft: var(--status-danger-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+}
+
+/* 语义字号工具类 */
+.text-scale-xs {
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+.text-scale-sm {
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.text-scale-base {
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+
+.text-scale-md {
+  font-size: var(--text-md);
+  line-height: 1.75;
+}
+
+.text-scale-lg {
+  font-size: var(--text-lg);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.text-scale-xl {
+  font-size: var(--text-xl);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.text-scale-hero {
+  font-size: var(--text-hero);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+/* 控件高度三档 */
+.ctrl-sm {
+  height: var(--control-h-sm);
+}
+
+.ctrl-md {
+  height: var(--control-h-md);
+}
+
+.ctrl-lg {
+  height: var(--control-h-lg);
+}
+
+/* 顶部悬浮导航毛玻璃（全页唯一常驻玻璃层） */
+.nav-glass {
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* 浮层容器阴影 */
+.popover-surface {
+  background-color: var(--surface-elevated);
+  box-shadow: var(--shadow-popover);
+}
+
+/* 长文档阅读排版（正文 16px） */
+.article-prose {
+  font-size: var(--text-md);
+  line-height: 1.82;
+  color: var(--text-primary);
+}
+
+.article-prose > * + * {
+  margin-top: 1.15rem;
+}
+
+.article-prose h2 {
+  margin-top: 2.25rem;
+  margin-bottom: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  scroll-margin-top: 84px;
+}
+
+.article-prose h3 {
+  margin-top: 1.6rem;
+  margin-bottom: 0.5rem;
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.45;
+  scroll-margin-top: 84px;
+}
+
+.article-prose p {
+  color: var(--text-primary);
+}
+
+.article-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.article-prose a:hover {
+  color: var(--accent-hover);
+}
+
+.article-prose blockquote {
+  margin: 1.4rem 0;
+  padding: 0.25rem 0 0.25rem 1.1rem;
+  border-left: 2px solid var(--accent);
+  color: var(--text-secondary);
+}
+
+.article-prose ul,
+.article-prose ol {
+  padding-left: 1.35rem;
+}
+
+.article-prose ul {
+  list-style-type: disc;
+}
+
+.article-prose ol {
+  list-style-type: decimal;
+}
+
+.article-prose li + li {
+  margin-top: 0.4rem;
+}
+
+.article-prose code.inline-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  padding: 0.12rem 0.38rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.article-prose hr {
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  margin: 2rem 0;
+}
+
+/* 语法高亮令牌映射 */
+.code-surface {
+  background-color: var(--syntax-bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.tok-keyword {
+  color: var(--syntax-keyword);
+}
+
+.tok-string {
+  color: var(--syntax-string);
+}
+
+.tok-number {
+  color: var(--syntax-number);
+}
+
+.tok-comment {
+  color: var(--syntax-comment);
+  font-style: italic;
+}
+
+.tok-fn {
+  color: var(--syntax-fn);
+}
+
+.tok-type {
+  color: var(--syntax-type);
+}
+
+/* 范围滑块（自定义轨道，避免未定制原生外观） */
+.lab-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border-default);
+  cursor: pointer;
+}
+
+.lab-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  border: 2px solid var(--surface-base);
+  box-shadow: 0 0 0 1px var(--border-default);
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.lab-range::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.lab-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  border: 2px solid var(--surface-base);
+  box-shadow: 0 0 0 1px var(--border-default);
+}

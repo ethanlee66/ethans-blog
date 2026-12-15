@@ -1,0 +1,225 @@
+/*
+ * 全局设计语义令牌（单一真源）
+ * 深浅主题共享同一套字号、字重、行高与圆角体系，仅切换色值。
+ */
+
+:root {
+  color-scheme: light;
+
+  /* 字体栈：系统原生中文优先，不依赖外链字体维持核心排版 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+
+  /* 字号阶梯（最小 12px） */
+  --text-xs: 0.75rem;      /* 12px：标签、日期、元信息 */
+  --text-sm: 0.8125rem;    /* 13px：辅助说明、导航项、紧凑按钮 */
+  --text-base: 0.875rem;   /* 14px：工具栏、表单、面板正文 */
+  --text-md: 1rem;         /* 16px：长文档阅读正文、区块标题 */
+  --text-lg: 1.25rem;      /* 20px：二级页面标题、卡片主标题 */
+  --text-xl: 1.75rem;      /* 28px：核心指标大数字、文章主标题 */
+  --text-hero: clamp(2rem, 4.2vw, 3.25rem); /* 仅用于首屏展示型主视觉标题 */
+
+  /* 控件高度三档 */
+  --control-h-sm: 28px;
+  --control-h-md: 32px;
+  --control-h-lg: 40px;
+
+  /* 圆角 */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+
+  /* 动效 */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+
+  /* 浅色表面层级（编辑纸张暖白基底） */
+  --surface-canvas: #f7f6f2;
+  --surface-base: #fcfbf8;
+  --surface-subtle: #efede6;
+  --surface-elevated: #ffffff;
+  --surface-glass: rgba(247, 246, 242, 0.84);
+  --surface-overlay: rgba(17, 20, 24, 0.44);
+
+  /* 文字层级（正文 WCAG AA >= 4.5:1） */
+  --text-primary: #14171c;
+  --text-secondary: #434954;
+  --text-muted: #656d7a;
+  --text-on-accent: #fcfbf8;
+
+  /* 发丝线与描边 */
+  --border-subtle: rgba(20, 23, 28, 0.09);
+  --border-default: rgba(20, 23, 28, 0.16);
+  --border-strong: rgba(20, 23, 28, 0.28);
+
+  /* 交互主色（国际朱红 / 信号橙，独立于状态色与图表色） */
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
+  --accent-soft: rgba(194, 65, 12, 0.1);
+  --focus-ring: color-mix(in srgb, var(--accent) 28%, transparent);
+
+  /* 状态语义色 */
+  --status-success: #15803d;
+  --status-success-soft: rgba(21, 128, 61, 0.1);
+  --status-warning: #a16207;
+  --status-warning-soft: rgba(161, 98, 7, 0.12);
+  --status-danger: #dc2626;
+  --status-danger-soft: rgba(220, 38, 38, 0.1);
+
+  /* 图表与实验曲线色（独立于交互主色） */
+  --chart-1: #2563eb;
+  --chart-2: #0d9488;
+  --chart-3: #7c3aed;
+  --chart-4: #db2777;
+  --chart-5: #4f46e5;
+
+  /* 交互场画布令牌 */
+  --field-grid: rgba(20, 23, 28, 0.14);
+  --field-vector: rgba(20, 23, 28, 0.32);
+  --field-active: #c2410c;
+
+  /* 代码块语法高亮令牌 */
+  --syntax-bg: #f1efe9;
+  --syntax-keyword: #9a3412;
+  --syntax-string: #15803d;
+  --syntax-number: #1d4ed8;
+  --syntax-comment: #6b7280;
+  --syntax-fn: #6d28d9;
+  --syntax-type: #0f766e;
+
+  /* 阴影预算：页内仅发丝线，重阴影仅留浮层 */
+  --shadow-card: 0 1px 2px rgba(20, 23, 28, 0.04);
+  --shadow-popover: 0 16px 38px -12px rgba(20, 23, 28, 0.2),
+    0 0 0 1px var(--border-subtle);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* 深色表面层级（不用纯黑 #000，逐级提亮 + 发丝高光边） */
+  --surface-canvas: #0e1014;
+  --surface-base: #14171d;
+  --surface-subtle: #1b1f27;
+  --surface-elevated: #212631;
+  --surface-glass: rgba(14, 16, 20, 0.82);
+  --surface-overlay: rgba(6, 8, 12, 0.68);
+
+  /* 深色文字（不用纯白 #fff） */
+  --text-primary: #e7e9ee;
+  --text-secondary: #a2aab8;
+  --text-muted: #7c8596;
+  --text-on-accent: #14171c;
+
+  --border-subtle: rgba(231, 233, 238, 0.09);
+  --border-default: rgba(231, 233, 238, 0.16);
+  --border-strong: rgba(231, 233, 238, 0.28);
+
+  --accent: #fb923c;
+  --accent-hover: #fdba74;
+  --accent-soft: rgba(251, 146, 60, 0.14);
+  --focus-ring: color-mix(in srgb, var(--accent) 34%, transparent);
+
+  --status-success: #4ade80;
+  --status-success-soft: rgba(74, 222, 128, 0.14);
+  --status-warning: #facc15;
+  --status-warning-soft: rgba(250, 204, 21, 0.14);
+  --status-danger: #f87171;
+  --status-danger-soft: rgba(248, 113, 113, 0.14);
+
+  --chart-1: #60a5fa;
+  --chart-2: #2dd4bf;
+  --chart-3: #a78bfa;
+  --chart-4: #f472b6;
+  --chart-5: #818cf8;
+
+  --field-grid: rgba(231, 233, 238, 0.13);
+  --field-vector: rgba(231, 233, 238, 0.34);
+  --field-active: #fb923c;
+
+  --syntax-bg: #11141a;
+  --syntax-keyword: #fb923c;
+  --syntax-string: #4ade80;
+  --syntax-number: #60a5fa;
+  --syntax-comment: #7c8596;
+  --syntax-fn: #c4b5fd;
+  --syntax-type: #2dd4bf;
+
+  --shadow-card: 0 0 0 1px var(--border-subtle);
+  --shadow-popover: 0 20px 44px -12px rgba(0, 0, 0, 0.62),
+    0 0 0 1px var(--border-default);
+}
+
+/* 全局基础排版与表单继承（禁止使用 font: inherit 简写） */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: var(--text-primary);
+  background-color: var(--surface-canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+/* 等宽数字对齐（不以 font-mono 替代） */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 全局焦点环（禁止裸写 outline: none） */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.input-shell:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* View Transitions 主题径向切换动效 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme="dark"] {
+    --surface-glass: var(--surface-elevated);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
