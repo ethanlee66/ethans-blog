@@ -59,7 +59,7 @@ export function Navbar({
           <span>Ethan's Blog</span>
         </a>
 
-        <nav aria-label="主导航" className="hidden items-center gap-6 md:flex">
+        <nav aria-label="主导航" className="hidden h-full items-center gap-7 md:flex">
           {NAV_ITEMS.map((item) => {
             const active = item.match(route);
             return (
@@ -69,7 +69,7 @@ export function Navbar({
                 onClick={(e) => handleLinkClick(e, item.target)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative py-1 text-scale-base font-medium transition-colors",
+                  "relative inline-flex h-full items-center text-scale-base font-medium transition-colors",
                   active ? "text-ink" : "text-ink-muted hover:text-ink"
                 )}
               >
@@ -77,7 +77,7 @@ export function Navbar({
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-[17px] h-[2px] bg-accent"
+                    className="absolute inset-x-0 bottom-0 h-0.5 bg-accent"
                   />
                 )}
               </a>
@@ -115,7 +115,7 @@ export function Navbar({
 
       <nav
         aria-label="移动端主导航"
-        className="flex items-center gap-5 overflow-x-auto border-t border-line-subtle px-5 py-2 md:hidden"
+        className="flex items-center gap-6 overflow-x-auto border-t border-line-subtle px-5 md:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const active = item.match(route);
@@ -126,11 +126,17 @@ export function Navbar({
               onClick={(e) => handleLinkClick(e, item.target)}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "shrink-0 text-scale-base font-medium transition-colors",
-                active ? "text-accent" : "text-ink-muted hover:text-ink"
+                "relative shrink-0 py-2.5 text-scale-base font-medium transition-colors",
+                active ? "text-ink" : "text-ink-muted hover:text-ink"
               )}
             >
               {item.label}
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-0.5 bg-accent"
+                />
+              )}
             </a>
           );
         })}
