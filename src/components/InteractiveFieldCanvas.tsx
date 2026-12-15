@@ -2,9 +2,18 @@ import { useEffect, useRef } from "react";
 import type { FieldMode } from "../types/blog";
 import type { ThemeMode } from "../hooks/useTheme";
 
+export interface FieldTelemetry {
+  x: number | null;
+  y: number | null;
+  cols: number;
+  rows: number;
+  active: boolean;
+}
+
 interface InteractiveFieldCanvasProps {
   mode: FieldMode;
   theme: ThemeMode;
+  onTelemetry?: (info: FieldTelemetry) => void;
 }
 
 interface PulseWave {
@@ -17,10 +26,20 @@ interface PulseWave {
 interface NodeState {
   angle: number;
   energy: number;
+  dx: number;
+  dy: number;
+  vx: number;
+  vy: number;
 }
 
-export function InteractiveFieldCanvas({ mode, theme }: InteractiveFieldCanvasProps) {
+export function InteractiveFieldCanvas({
+  mode,
+  theme,
+  onTelemetry,
+}: InteractiveFieldCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const telemetryRef = useRef(onTelemetry);
+  telemetryRef.current = onTelemetry;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -30,7 +49,7 @@ export function InteractiveFieldCanvas({ mode, theme }: InteractiveFieldCanvasPr
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const spacing = 30;
+    const spacing = 28;
 
     let width = 0;
     let height = 0;
@@ -52,6 +71,16 @@ export function InteractiveFieldCanvas({ mode, theme }: InteractiveFieldCanvasPr
 
     let palette = readPalette();
 
+    const emitTelemetry = () => {
+      telemetryRef.current?.({
+        x: pointer.active ? Math.round(pointer.x) : null,
+        y: pointer.active ? Math.round(pointer.y) : null,
+        cols,
+        rows,
+        active: pointer.active,
+      });
+    };
+
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       width = Math.max(1, rect.width);
@@ -62,8 +91,16 @@ export function InteractiveFieldCanvas({ mode, theme }: InteractiveFieldCanvasPr
 
       cols = Math.ceil(width / spacing) + 1;
       rows = Math.ceil(height / spacing) + 1;
-      nodes = Array.from({ length: cols * rows }, () => ({ angle: -0.35, energy: 0 }));
+      nodes = Array.from({ length: cols * rows }, () => ({
+        angle: -0.35,
+        energy: 0,
+        dx: 0,
+        dy: 0,
+        vx: 0,
+        vy: 0,
+      }));
       palette = readPalette();
+      emitTelemetry();
       drawFrame();
     };
 
@@ -73,7 +110,7 @@ export function InteractiveFieldCanvas({ mode, theme }: InteractiveFieldCanvasPr
       let maxMotion = 0;
 
       for (let p = pulses.length - 1; p >= 0; p--) {
-        pulses[p].radius += 7.5;
+        pulses[p].radius += 8;
         pulses[p].strength *= 0.93;
         if (pulses[p].strength < 0.02 || pulses[p].radius > Math.hypot(width, height)) {
           pulses.splice(p, 1);
@@ -82,7 +119,7 @@ export function InteractiveFieldCanvas({ mode, theme }: InteractiveFieldCanvasPr
         }
       }
 
-      const radius = 175;
+      const influenceRadius = 185;
       const offsetX = (width - (cols - 1) * spacing) / 2;
       const offsetY = (height - (rows - 1) * spacing) / 2;
 
@@ -90,33 +127,45 @@ export function InteractiveFieldCanvas({ mode, theme }: InteractiveFieldCanvasPr
         for (let c = 0; c < cols; c++) {
           const idx = r * cols + c;
           const node = nodes[idx];
-          const x = offsetX + c * spacing;
-          const y = offsetY + r * spacing;
+          const baseX = offsetX + c * spacing;
+          const baseY = offsetY + r * spacing;
 
-          let targetAngle = -0.35 + (c * 0.02 - r * 0.015);
+          let targetAngle = -0.35 + (c * 0.018 - r * 0.014);
           let targetEnergy = 0;
+          let targetDx = 0;
+          let targetDy = 0;
 
           if (mode !== "still" && !reducedMotion) {
             if (pointer.active) {
-              const dx = pointer.x - x;
-              const dy = pointer.y - y;
-              const dist = Math.hypot(dx, dy);
-              if (dist < radius) {
-                const influence = 1 - dist / radius;
-                targetEnergy = Math.max(targetEnergy, influence * influence);
-                targetAngle = Math.atan2(dy, dx);
+              const pdx = pointer.x - baseX;
+              const pdy = pointer.y - baseY;
+              const dist = Math.hypot(pdx, pdy);
+              if (dist < influenceRadius && dist > 0.1) {
+                const influence = 1 - dist / influenceRadius;
+                const eased = influence * influence;
+                targetEnergy = Math.max(targetEnergy, eased);
+                targetAngle = Math.atan2(pdy, pdx);
+                if (mode === "gravity") {
+                  const pull = eased * 18;
+                  targetDx += (pdx / dist) * pull;
+                  targetDy += (pdy / dist) * pull;
+                }
               }
             }
 
             for (const pulse of pulses) {
-              const dx = x - pulse.x;
-              const dy = y - pulse.y;
-              const dist = Math.hypot(dx, dy);
+              const pdx = baseX - pulse.x;
+              const pdy = baseY - pulse.y;
+              const dist = Math.hypot(pdx, pdy);
               const band = Math.abs(dist - pulse.radius);
-              if (band < 44) {
-                const wave = (1 - band / 44) * pulse.strength;
+              if (band < 48 && dist > 0.1) {
+                const wave = (1 - band / 48) * pulse.strength;
                 targetEnergy = Math.max(targetEnergy, wave);
-                targetAngle = Math.atan2(dy, dx);
+                targetAngle = Math.atan2(pdy, pdx);
+                if (mode === "gravity") {
+                  targetDx += (pdx / dist) * wave * 16;
+                  targetDy += (pdy / dist) * wave * 16;
+                }
               }
             }
           }
@@ -128,26 +177,94 @@ export function InteractiveFieldCanvas({ mode, theme }: InteractiveFieldCanvasPr
           node.angle += angleDiff * 0.16;
           node.energy += (targetEnergy - node.energy) * 0.14;
 
+          if (mode === "gravity") {
+            const ax = (targetDx - node.dx) * 0.22 - node.vx * 0.26;
+            const ay = (targetDy - node.dy) * 0.22 - node.vy * 0.26;
+            node.vx += ax;
+            node.vy += ay;
+            node.dx += node.vx;
+            node.dy += node.vy;
+            maxMotion = Math.max(
+              maxMotion,
+              Math.abs(node.dx) * 0.05,
+              Math.abs(node.dy) * 0.05,
+              Math.abs(node.vx) * 0.2,
+              Math.abs(node.vy) * 0.2
+            );
+          } else {
+            node.dx = 0;
+            node.dy = 0;
+            node.vx = 0;
+            node.vy = 0;
+          }
+
           maxMotion = Math.max(maxMotion, Math.abs(angleDiff) * 0.25, node.energy);
 
-          if (mode === "ripple") {
-            const dotR = 1.4 + node.energy * 3.8;
+          const x = baseX + node.dx;
+          const y = baseY + node.dy;
+
+          if (mode === "gravity") {
+            const radius = 1.45 + node.energy * 2.2;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fillStyle = node.energy > 0.16 ? palette.active : palette.vector;
+            ctx.globalAlpha = node.energy > 0.16 ? 0.45 + node.energy * 0.55 : 0.48;
+            ctx.fill();
+          } else if (mode === "ripple") {
+            const dotR = 1.4 + node.energy * 4.2;
             ctx.beginPath();
             ctx.arc(x, y, dotR, 0, Math.PI * 2);
-            ctx.fillStyle = node.energy > 0.18 ? palette.active : palette.grid;
-            ctx.globalAlpha = node.energy > 0.18 ? 0.35 + node.energy * 0.65 : 0.72;
+            ctx.fillStyle = node.energy > 0.16 ? palette.active : palette.grid;
+            ctx.globalAlpha = node.energy > 0.16 ? 0.38 + node.energy * 0.62 : 0.72;
             ctx.fill();
           } else {
-            const len = mode === "still" ? 5.5 : 5.5 + node.energy * 9.5;
+            const len = mode === "still" ? 6 : 6 + node.energy * 10;
             const cos = Math.cos(node.angle);
             const sin = Math.sin(node.angle);
             ctx.beginPath();
             ctx.moveTo(x - cos * len * 0.5, y - sin * len * 0.5);
             ctx.lineTo(x + cos * len * 0.5, y + sin * len * 0.5);
-            ctx.lineWidth = node.energy > 0.2 ? 1.45 : 1;
-            ctx.strokeStyle = node.energy > 0.2 ? palette.active : palette.vector;
-            ctx.globalAlpha = node.energy > 0.2 ? 0.4 + node.energy * 0.6 : 0.52;
+            ctx.lineWidth = node.energy > 0.18 ? 1.55 : 1;
+            ctx.strokeStyle = node.energy > 0.18 ? palette.active : palette.vector;
+            ctx.globalAlpha = node.energy > 0.18 ? 0.42 + node.energy * 0.58 : 0.52;
             ctx.stroke();
+          }
+        }
+      }
+
+      if (mode === "gravity") {
+        ctx.lineWidth = 0.8;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            const n = nodes[idx];
+            if (n.energy < 0.08) continue;
+            const x1 = offsetX + c * spacing + n.dx;
+            const y1 = offsetY + r * spacing + n.dy;
+
+            if (c + 1 < cols) {
+              const right = nodes[idx + 1];
+              const x2 = offsetX + (c + 1) * spacing + right.dx;
+              const y2 = offsetY + r * spacing + right.dy;
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.strokeStyle = palette.active;
+              ctx.globalAlpha = Math.min(0.45, (n.energy + right.energy) * 0.35);
+              ctx.stroke();
+            }
+
+            if (r + 1 < rows) {
+              const down = nodes[idx + cols];
+              const x2 = offsetX + c * spacing + down.dx;
+              const y2 = offsetY + (r + 1) * spacing + down.dy;
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.strokeStyle = palette.active;
+              ctx.globalAlpha = Math.min(0.45, (n.energy + down.energy) * 0.35);
+              ctx.stroke();
+            }
           }
         }
       }
@@ -176,11 +293,13 @@ export function InteractiveFieldCanvas({ mode, theme }: InteractiveFieldCanvasPr
         y: event.clientY - rect.top,
         active: true,
       };
+      emitTelemetry();
       schedule();
     };
 
     const handlePointerLeave = () => {
       pointer.active = false;
+      emitTelemetry();
       schedule();
     };
 
