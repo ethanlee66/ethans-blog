@@ -133,10 +133,6 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
       {ALL_POSTS.length === 0 ? (
         <div className="rounded-2xl bg-base px-6 py-12 text-center">
           <p className="text-scale-base font-medium text-ink">暂无文章</p>
-          <p className="mt-1 text-scale-sm text-ink-muted">
-            在 <code className="font-mono">src/content/notes/</code> 或{" "}
-            <code className="font-mono">src/content/essays/</code> 添加 Markdown 文件即可发布。
-          </p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl bg-base px-6 py-12 text-center">

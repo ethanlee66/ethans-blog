@@ -63,11 +63,8 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
           </div>
 
           {!hasPosts ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-base px-6 py-5 text-scale-base text-ink-muted">
-              <span>暂无已发布文章</span>
-              <span className="font-mono text-scale-xs">
-                src/content/notes/ · src/content/essays/
-              </span>
+            <div className="rounded-2xl bg-base px-6 py-5 text-scale-base text-ink-muted">
+              暂无已发布文章
             </div>
           ) : (
             <div className="space-y-1.5">
