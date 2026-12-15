@@ -1,19 +1,26 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { ArrowLeft, ArrowRight, Link2 } from "lucide-react";
-import { ALL_POSTS, getPostBySlug } from "../data/posts";
 import { MarkdownRenderer } from "../components/MarkdownRenderer";
-import type { RouteView } from "../types/blog";
+import type { BlogPost, RouteView } from "../types/blog";
 import { routeToHref } from "../hooks/useRouter";
 import { cn } from "../utils/cn";
 
 interface ArticlePageProps {
   slug: string;
+  posts: BlogPost[];
+  loading: boolean;
   onNavigate: (next: RouteView) => void;
   onNotify: (message: string) => void;
 }
 
-export function ArticlePage({ slug, onNavigate, onNotify }: ArticlePageProps) {
-  const post = getPostBySlug(slug);
+export function ArticlePage({
+  slug,
+  posts,
+  loading,
+  onNavigate,
+  onNotify,
+}: ArticlePageProps) {
+  const post = posts.find((item) => item.slug === slug);
   const [progress, setProgress] = useState(0);
   const [activeHeading, setActiveHeading] = useState<string>("");
 
@@ -45,9 +52,19 @@ export function ArticlePage({ slug, onNavigate, onNotify }: ArticlePageProps) {
     onNavigate(target);
   };
 
+  if (!post && loading) {
+    return (
+      <div className="max-w-[68ch] space-y-4" aria-label="正在加载文章内容">
+        <div className="h-7 w-40 animate-pulse rounded-lg bg-base" />
+        <div className="h-10 w-3/4 animate-pulse rounded-xl bg-base" />
+        <div className="h-48 animate-pulse rounded-2xl bg-base" />
+      </div>
+    );
+  }
+
   if (!post) {
     return (
-      <div className="rounded-lg border border-line-subtle bg-base px-6 py-12 text-center">
+      <div className="rounded-2xl bg-base px-6 py-12 text-center">
         <h1 className="text-scale-lg font-semibold text-ink">未找到这篇文章</h1>
         <p className="mt-2 text-scale-base text-ink-secondary">
           链接可能已变更或文章尚未发布。
@@ -55,7 +72,7 @@ export function ArticlePage({ slug, onNavigate, onNotify }: ArticlePageProps) {
         <a
           href={routeToHref({ page: "writing", category: "all" })}
           onClick={(e) => handleLink(e, { page: "writing", category: "all" })}
-          className="ctrl-md mt-5 inline-flex items-center gap-2 rounded-md bg-accent px-4 text-scale-sm font-medium text-on-accent hover:bg-accent-hover"
+          className="ctrl-md mt-5 inline-flex items-center gap-2 rounded-full bg-accent px-4 text-scale-sm font-medium text-on-accent hover:bg-accent-hover"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           返回文章列表
@@ -64,10 +81,10 @@ export function ArticlePage({ slug, onNavigate, onNotify }: ArticlePageProps) {
     );
   }
 
-  const currentIdx = ALL_POSTS.findIndex((item) => item.slug === post.slug);
-  const newerPost = currentIdx > 0 ? ALL_POSTS[currentIdx - 1] : null;
+  const currentIdx = posts.findIndex((item) => item.slug === post.slug);
+  const newerPost = currentIdx > 0 ? posts[currentIdx - 1] : null;
   const olderPost =
-    currentIdx >= 0 && currentIdx < ALL_POSTS.length - 1 ? ALL_POSTS[currentIdx + 1] : null;
+    currentIdx >= 0 && currentIdx < posts.length - 1 ? posts[currentIdx + 1] : null;
 
   const copyShareUrl = () => {
     navigator.clipboard
@@ -80,7 +97,7 @@ export function ArticlePage({ slug, onNavigate, onNotify }: ArticlePageProps) {
     <>
       <div
         aria-hidden="true"
-        className="fixed top-14 left-0 z-30 h-0.5 w-full origin-left bg-accent"
+        className="fixed top-16 left-0 z-30 h-0.5 w-full origin-left bg-accent"
         style={{ transform: `scaleX(${progress})` }}
       />
 
@@ -101,18 +118,18 @@ export function ArticlePage({ slug, onNavigate, onNotify }: ArticlePageProps) {
             <button
               type="button"
               onClick={copyShareUrl}
-              className="ctrl-sm inline-flex items-center gap-1.5 rounded-md border border-line-default bg-base px-2.5 text-scale-xs font-medium text-ink-secondary transition-colors hover:border-line-strong hover:text-ink cursor-pointer"
+              className="ctrl-sm inline-flex items-center gap-1.5 rounded-full bg-base px-3 text-scale-xs font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink cursor-pointer"
             >
               <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>复制链接</span>
             </button>
           </div>
 
-          <header className="mt-6 border-b border-line-subtle pb-6">
+          <header className="mt-8 pb-6">
             <div className="flex flex-wrap items-center gap-2 text-scale-xs text-ink-muted tabular-nums">
               <span
                 className={cn(
-                  "rounded px-1.5 py-0.5 font-medium",
+                  "rounded-full px-2 py-0.5 font-medium",
                   post.category === "note"
                     ? "bg-accent-soft text-accent"
                     : "bg-subtle text-ink-secondary"
@@ -137,7 +154,7 @@ export function ArticlePage({ slug, onNavigate, onNotify }: ArticlePageProps) {
                 {post.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded border border-line-subtle bg-subtle/60 px-2 py-0.5 text-scale-xs text-ink-secondary"
+                    className="rounded-full bg-base px-2.5 py-0.5 text-scale-xs text-ink-secondary"
                   >
                     #{tag}
                   </span>
@@ -146,57 +163,57 @@ export function ArticlePage({ slug, onNavigate, onNotify }: ArticlePageProps) {
             )}
           </header>
 
-          <div className="mt-8">
+          <div className="mt-4">
             <MarkdownRenderer body={post.body} />
           </div>
 
-          <nav
-            aria-label="上下篇文章切换"
-            className="mt-14 grid gap-4 border-t border-line-subtle pt-6 sm:grid-cols-2"
-          >
-            <div>
-              {newerPost && (
-                <a
-                  href={routeToHref({ page: "article", slug: newerPost.slug })}
-                  onClick={(e) => handleLink(e, { page: "article", slug: newerPost.slug })}
-                  className="group block"
-                >
-                  <span className="inline-flex items-center gap-1 text-scale-xs text-ink-muted">
-                    <ArrowLeft className="h-3 w-3" aria-hidden="true" />
-                    较新文章
-                  </span>
-                  <div className="mt-1 text-scale-base font-medium text-ink transition-colors group-hover:text-accent">
-                    {newerPost.title}
-                  </div>
-                </a>
-              )}
-            </div>
-            <div className="sm:text-right">
-              {olderPost && (
-                <a
-                  href={routeToHref({ page: "article", slug: olderPost.slug })}
-                  onClick={(e) => handleLink(e, { page: "article", slug: olderPost.slug })}
-                  className="group block"
-                >
-                  <span className="inline-flex items-center justify-end gap-1 text-scale-xs text-ink-muted">
-                    较早文章
-                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                  </span>
-                  <div className="mt-1 text-scale-base font-medium text-ink transition-colors group-hover:text-accent">
-                    {olderPost.title}
-                  </div>
-                </a>
-              )}
-            </div>
-          </nav>
+          {(newerPost || olderPost) && (
+            <nav
+              aria-label="上下篇文章切换"
+              className="mt-14 grid gap-4 rounded-2xl bg-base p-5 sm:grid-cols-2"
+            >
+              <div>
+                {newerPost && (
+                  <a
+                    href={routeToHref({ page: "article", slug: newerPost.slug })}
+                    onClick={(e) => handleLink(e, { page: "article", slug: newerPost.slug })}
+                    className="group block"
+                  >
+                    <span className="inline-flex items-center gap-1 text-scale-xs text-ink-muted">
+                      <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                      较新文章
+                    </span>
+                    <div className="mt-1 text-scale-base font-medium text-ink transition-colors group-hover:text-accent">
+                      {newerPost.title}
+                    </div>
+                  </a>
+                )}
+              </div>
+              <div className="sm:text-right">
+                {olderPost && (
+                  <a
+                    href={routeToHref({ page: "article", slug: olderPost.slug })}
+                    onClick={(e) => handleLink(e, { page: "article", slug: olderPost.slug })}
+                    className="group block"
+                  >
+                    <span className="inline-flex items-center justify-end gap-1 text-scale-xs text-ink-muted">
+                      较早文章
+                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    </span>
+                    <div className="mt-1 text-scale-base font-medium text-ink transition-colors group-hover:text-accent">
+                      {olderPost.title}
+                    </div>
+                  </a>
+                )}
+              </div>
+            </nav>
+          )}
         </article>
 
         {post.headings.length > 0 && (
           <aside className="hidden lg:block" aria-label="文章目录">
-            <div className="sticky top-24 border-l border-line-subtle pl-4">
-              <div className="text-scale-xs font-semibold uppercase tracking-wider text-ink-muted">
-                目录
-              </div>
+            <div className="sticky top-24 pl-4">
+              <div className="text-scale-xs font-semibold text-ink-muted">目录</div>
               <ul className="mt-3 space-y-2">
                 {post.headings.map((h) => {
                   const isActive = activeHeading === h.id;
@@ -207,7 +224,7 @@ export function ArticlePage({ slug, onNavigate, onNotify }: ArticlePageProps) {
                         className={cn(
                           "block text-scale-sm transition-colors",
                           isActive
-                            ? "font-medium text-accent"
+                            ? "font-semibold text-accent"
                             : "text-ink-secondary hover:text-ink"
                         )}
                       >

@@ -7,17 +7,18 @@ import {
   FlaskConical,
   Link2,
   Moon,
+  PenLine,
   Search,
   Sun,
 } from "lucide-react";
-import { ALL_POSTS } from "../data/posts";
-import type { RouteView } from "../types/blog";
+import type { BlogPost, RouteView } from "../types/blog";
 import type { ThemeMode } from "../hooks/useTheme";
 import { cn } from "../utils/cn";
 
 interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  posts: BlogPost[];
   theme: ThemeMode;
   onNavigate: (next: RouteView) => void;
   onToggleTheme: (origin?: { x: number; y: number }) => void;
@@ -36,6 +37,7 @@ interface PaletteItem {
 export function CommandPalette({
   open,
   onOpenChange,
+  posts,
   theme,
   onNavigate,
   onToggleTheme,
@@ -61,7 +63,7 @@ export function CommandPalette({
         id: "nav-home",
         group: "导航",
         title: "返回首页",
-        subtitle: "交互场画布与最新文章",
+        subtitle: "最新文章与互动实验室",
         keywords: "home index 首页",
         run: () => onNavigate({ page: "home" }),
       },
@@ -91,7 +93,7 @@ export function CommandPalette({
       },
     ];
 
-    const postItems: PaletteItem[] = ALL_POSTS.map((post) => ({
+    const postItems: PaletteItem[] = posts.map((post) => ({
       id: `post-${post.slug}`,
       group: "文章",
       title: post.title,
@@ -101,6 +103,14 @@ export function CommandPalette({
     }));
 
     const actionItems: PaletteItem[] = [
+      {
+        id: "act-admin",
+        group: "快捷操作",
+        title: "写作后台",
+        subtitle: "在线撰写、编辑与发布文章",
+        keywords: "admin write editor edit 写作 后台 编辑 发布",
+        run: () => onNavigate({ page: "admin" }),
+      },
       {
         id: "act-theme",
         group: "快捷操作",
@@ -129,7 +139,7 @@ export function CommandPalette({
     ];
 
     return [...navItems, ...postItems, ...actionItems];
-  }, [onNavigate, onNotify, onToggleTheme, theme]);
+  }, [onNavigate, onNotify, onToggleTheme, posts, theme]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -151,6 +161,9 @@ export function CommandPalette({
   };
 
   const renderGroupIcon = (group: PaletteItem["group"], id: string) => {
+    if (id === "act-admin") {
+      return <PenLine className="h-4 w-4 text-ink-muted" aria-hidden="true" />;
+    }
     if (id === "act-theme") {
       return theme === "dark" ? (
         <Sun className="h-4 w-4 text-ink-muted" aria-hidden="true" />
@@ -219,7 +232,7 @@ export function CommandPalette({
               }}
               placeholder="搜索文章、实验室或输入指令..."
               aria-label="搜索命令或文章"
-              className="w-full bg-transparent text-scale-base text-ink placeholder:text-ink-muted focus-visible:outline-none"
+              className="w-full bg-transparent text-scale-base text-ink placeholder:text-ink-muted"
             />
             <kbd className="shrink-0 rounded border border-line-subtle bg-subtle px-1.5 py-0.5 font-mono text-scale-xs text-ink-muted">
               ESC

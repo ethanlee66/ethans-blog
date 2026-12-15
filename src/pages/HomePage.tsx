@@ -1,23 +1,33 @@
 import type { MouseEvent } from "react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { ALL_POSTS } from "../data/posts";
+import { ArrowRight, ArrowUpRight, RotateCcw } from "lucide-react";
 import { EdgeGlobeCanvas } from "../components/EdgeGlobeCanvas";
 import { EdgeBenchLab } from "../components/EdgeBenchLab";
 import { SpringSandboxLab } from "../components/SpringSandboxLab";
-import type { RouteView } from "../types/blog";
+import type { BlogPost, RouteView } from "../types/blog";
 import type { ThemeMode } from "../hooks/useTheme";
 import { routeToHref } from "../hooks/useRouter";
 
 interface HomePageProps {
   theme: ThemeMode;
+  posts: BlogPost[];
+  postsLoading: boolean;
+  postsError: string | null;
+  onRetryPosts: () => void;
   onNavigate: (next: RouteView) => void;
 }
 
-export function HomePage({ theme, onNavigate }: HomePageProps) {
-  const notesCount = ALL_POSTS.filter((p) => p.category === "note").length;
-  const essaysCount = ALL_POSTS.filter((p) => p.category === "essay").length;
-  const latestPosts = ALL_POSTS.slice(0, 5);
-  const hasPosts = ALL_POSTS.length > 0;
+export function HomePage({
+  theme,
+  posts,
+  postsLoading,
+  postsError,
+  onRetryPosts,
+  onNavigate,
+}: HomePageProps) {
+  const notesCount = posts.filter((p) => p.category === "note").length;
+  const essaysCount = posts.filter((p) => p.category === "essay").length;
+  const latestPosts = posts.slice(0, 5);
+  const hasPosts = posts.length > 0;
 
   const handleLink = (event: MouseEvent<HTMLAnchorElement>, target: RouteView) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -62,7 +72,24 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
             </div>
           </div>
 
-          {!hasPosts ? (
+          {postsLoading && !hasPosts ? (
+            <div className="space-y-2" aria-label="正在加载文章列表">
+              <div className="h-14 animate-pulse rounded-2xl bg-base" />
+              <div className="h-14 animate-pulse rounded-2xl bg-base" />
+            </div>
+          ) : postsError && !hasPosts ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-base px-6 py-5">
+              <span className="text-scale-base text-ink-secondary">{postsError}</span>
+              <button
+                type="button"
+                onClick={onRetryPosts}
+                className="ctrl-sm inline-flex items-center gap-1.5 rounded-full bg-subtle px-3 text-scale-xs font-medium text-ink transition-colors hover:bg-accent-soft hover:text-accent cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>重新加载</span>
+              </button>
+            </div>
+          ) : !hasPosts ? (
             <div className="rounded-2xl bg-base px-6 py-5 text-scale-base text-ink-muted">
               暂无已发布文章
             </div>

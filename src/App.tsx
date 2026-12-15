@@ -5,12 +5,15 @@ import { HomePage } from "./pages/HomePage";
 import { WritingPage } from "./pages/WritingPage";
 import { ArticlePage } from "./pages/ArticlePage";
 import { LabsPage } from "./pages/LabsPage";
+import { AdminPage } from "./pages/AdminPage";
 import { useTheme } from "./hooks/useTheme";
 import { useRouter } from "./hooks/useRouter";
+import { usePosts } from "./hooks/usePosts";
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
   const { route, navigate } = useRouter();
+  const { posts, loading: postsLoading, error: postsError, reload: reloadPosts } = usePosts();
   const [commandOpen, setCommandOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -36,12 +39,35 @@ export function App() {
 
       <main className="flex-1 w-full">
         {route.page === "home" ? (
-          <HomePage theme={theme} onNavigate={navigate} />
+          <HomePage
+            theme={theme}
+            posts={posts}
+            postsLoading={postsLoading}
+            postsError={postsError}
+            onRetryPosts={() => {
+              void reloadPosts();
+            }}
+            onNavigate={navigate}
+          />
+        ) : route.page === "admin" ? (
+          <div className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-6 sm:py-10">
+            <AdminPage
+              onPostsChanged={reloadPosts}
+              onNavigate={navigate}
+              onNotify={showToast}
+            />
+          </div>
         ) : (
           <div className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-6 sm:py-12">
             {route.page === "writing" && (
               <WritingPage
                 key={route.category ?? "all"}
+                posts={posts}
+                loading={postsLoading}
+                error={postsError}
+                onRetry={() => {
+                  void reloadPosts();
+                }}
                 initialCategory={route.category}
                 onNavigate={navigate}
               />
@@ -49,6 +75,8 @@ export function App() {
             {route.page === "article" && (
               <ArticlePage
                 slug={route.slug}
+                posts={posts}
+                loading={postsLoading}
                 onNavigate={navigate}
                 onNotify={showToast}
               />
@@ -74,6 +102,7 @@ export function App() {
       <CommandPalette
         open={commandOpen}
         onOpenChange={setCommandOpen}
+        posts={posts}
         theme={theme}
         onNavigate={navigate}
         onToggleTheme={toggleTheme}

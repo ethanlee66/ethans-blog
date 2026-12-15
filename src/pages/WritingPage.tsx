@@ -1,11 +1,14 @@
 import { useMemo, useState, type MouseEvent } from "react";
 import { ArrowUpRight, RotateCcw, Search } from "lucide-react";
-import { ALL_POSTS, getAllTags } from "../data/posts";
-import type { PostCategory, RouteView } from "../types/blog";
+import type { BlogPost, PostCategory, RouteView } from "../types/blog";
 import { routeToHref } from "../hooks/useRouter";
 import { cn } from "../utils/cn";
 
 interface WritingPageProps {
+  posts: BlogPost[];
+  loading: boolean;
+  error: string | null;
+  onRetry: () => void;
   initialCategory?: PostCategory | "all";
   onNavigate: (next: RouteView) => void;
 }
@@ -16,16 +19,33 @@ const TABS: { value: PostCategory | "all"; label: string }[] = [
   { value: "essay", label: "生活随笔" },
 ];
 
-export function WritingPage({ initialCategory = "all", onNavigate }: WritingPageProps) {
+export function WritingPage({
+  posts,
+  loading,
+  error,
+  onRetry,
+  initialCategory = "all",
+  onNavigate,
+}: WritingPageProps) {
   const [category, setCategory] = useState<PostCategory | "all">(initialCategory);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [keyword, setKeyword] = useState("");
 
-  const allTags = useMemo(() => getAllTags(), []);
+  const allTags = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const post of posts) {
+      for (const tag of post.tags) {
+        counts.set(tag, (counts.get(tag) ?? 0) + 1);
+      }
+    }
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([tag]) => tag);
+  }, [posts]);
 
   const filtered = useMemo(() => {
     const q = keyword.trim().toLowerCase();
-    return ALL_POSTS.filter((post) => {
+    return posts.filter((post) => {
       if (category !== "all" && post.category !== category) return false;
       if (selectedTag && !post.tags.includes(selectedTag)) return false;
       if (q) {
@@ -34,7 +54,7 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
       }
       return true;
     });
-  }, [category, selectedTag, keyword]);
+  }, [posts, category, selectedTag, keyword]);
 
   const handleLink = (event: MouseEvent<HTMLAnchorElement>, target: RouteView) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -87,7 +107,7 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="筛选标题、摘要或标签..."
               aria-label="筛选文章关键词"
-              className="w-full bg-transparent text-scale-base text-ink placeholder:text-ink-muted focus-visible:outline-none"
+              className="w-full bg-transparent text-scale-base text-ink placeholder:text-ink-muted"
             />
           </div>
         </div>
@@ -99,10 +119,10 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
               aria-pressed={selectedTag === null}
               onClick={() => setSelectedTag(null)}
               className={cn(
-                "ctrl-sm rounded-md px-2.5 text-scale-xs font-medium transition-colors cursor-pointer",
+                "ctrl-sm rounded-full px-3 text-scale-xs font-medium transition-colors cursor-pointer",
                 selectedTag === null
-                  ? "bg-subtle text-ink"
-                  : "text-ink-muted hover:bg-subtle hover:text-ink"
+                  ? "bg-base font-semibold text-ink"
+                  : "text-ink-muted hover:bg-base hover:text-ink"
               )}
             >
               全部标签
@@ -116,10 +136,10 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
                   aria-pressed={active}
                   onClick={() => setSelectedTag(active ? null : tag)}
                   className={cn(
-                    "ctrl-sm rounded-md px-2.5 text-scale-xs font-medium transition-colors cursor-pointer",
+                    "ctrl-sm rounded-full px-3 text-scale-xs font-medium transition-colors cursor-pointer",
                     active
                       ? "bg-accent-soft text-accent"
-                      : "text-ink-secondary hover:bg-subtle hover:text-ink"
+                      : "text-ink-secondary hover:bg-base hover:text-ink"
                   )}
                 >
                   {tag}
@@ -130,7 +150,24 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
         )}
       </div>
 
-      {ALL_POSTS.length === 0 ? (
+      {loading && posts.length === 0 ? (
+        <div className="space-y-2.5" aria-label="正在加载文章">
+          <div className="h-24 animate-pulse rounded-2xl bg-base" />
+          <div className="h-24 animate-pulse rounded-2xl bg-base" />
+        </div>
+      ) : error && posts.length === 0 ? (
+        <div className="rounded-2xl bg-base px-6 py-12 text-center">
+          <p className="text-scale-base font-medium text-ink">{error}</p>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="ctrl-md mt-4 inline-flex items-center gap-1.5 rounded-full bg-subtle px-4 text-scale-sm font-medium text-ink hover:bg-accent-soft hover:text-accent cursor-pointer"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            重新加载
+          </button>
+        </div>
+      ) : posts.length === 0 ? (
         <div className="rounded-2xl bg-base px-6 py-12 text-center">
           <p className="text-scale-base font-medium text-ink">暂无文章</p>
         </div>
@@ -143,26 +180,26 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
           <button
             type="button"
             onClick={resetFilters}
-            className="ctrl-md mt-4 inline-flex items-center gap-1.5 rounded-md border border-line-default bg-canvas px-3 text-scale-sm font-medium text-ink hover:border-line-strong hover:bg-subtle cursor-pointer"
+            className="ctrl-md mt-4 inline-flex items-center gap-1.5 rounded-full bg-subtle px-4 text-scale-sm font-medium text-ink hover:bg-accent-soft hover:text-accent cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             重置筛选条件
           </button>
         </div>
       ) : (
-        <div className="divide-y divide-line-subtle border-y border-line-subtle">
+        <div className="space-y-2">
           {filtered.map((post) => (
-            <article key={post.slug} className="group py-5">
+            <article key={post.slug} className="group">
               <a
                 href={routeToHref({ page: "article", slug: post.slug })}
                 onClick={(e) => handleLink(e, { page: "article", slug: post.slug })}
-                className="block"
+                className="block rounded-2xl px-5 py-5 -mx-5 transition-colors hover:bg-base"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-scale-xs text-ink-muted tabular-nums">
                   <div className="flex items-center gap-2">
                     <span
                       className={cn(
-                        "rounded px-1.5 py-0.5 font-medium",
+                        "rounded-full px-2 py-0.5 font-medium",
                         post.category === "note"
                           ? "bg-accent-soft text-accent"
                           : "bg-subtle text-ink-secondary"
@@ -186,7 +223,9 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
                 <h2 className="mt-2 text-scale-lg font-semibold text-ink transition-colors group-hover:text-accent">
                   {post.title}
                 </h2>
-                <p className="mt-1.5 text-scale-base text-ink-secondary">{post.summary}</p>
+                {post.summary && (
+                  <p className="mt-1.5 text-scale-base text-ink-secondary">{post.summary}</p>
+                )}
 
                 {post.tags.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">

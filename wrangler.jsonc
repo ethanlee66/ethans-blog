@@ -7,6 +7,13 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ethans-blog-db",
+      "database_id": "ee9aabc6-48de-40fb-aab1-06c3ceed06e4"
+    }
+  ],
   "observability": {
     "enabled": true
   }
