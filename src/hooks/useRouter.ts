@@ -7,11 +7,8 @@ function parseLocation(pathname: string, search: string): RouteView {
   if (normalized === "/") {
     return { page: "home" };
   }
-  if (normalized === "/projects") {
-    return { page: "projects" };
-  }
-  if (normalized === "/about") {
-    return { page: "about" };
+  if (normalized === "/labs" || normalized === "/projects") {
+    return { page: "labs" };
   }
   if (normalized === "/writing") {
     const params = new URLSearchParams(search);
@@ -33,10 +30,8 @@ export function routeToHref(route: RouteView): string {
   switch (route.page) {
     case "home":
       return "/";
-    case "projects":
-      return "/projects";
-    case "about":
-      return "/about";
+    case "labs":
+      return "/labs";
     case "writing":
       return route.category && route.category !== "all"
         ? `/writing?category=${route.category}`

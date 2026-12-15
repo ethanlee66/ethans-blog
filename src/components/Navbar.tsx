@@ -20,8 +20,7 @@ const NAV_ITEMS: { label: string; target: RouteView; match: (r: RouteView) => bo
     target: { page: "writing", category: "all" },
     match: (r) => r.page === "writing" || r.page === "article",
   },
-  { label: "作品与实验", target: { page: "projects" }, match: (r) => r.page === "projects" },
-  { label: "关于", target: { page: "about" }, match: (r) => r.page === "about" },
+  { label: "实验室", target: { page: "labs" }, match: (r) => r.page === "labs" },
 ];
 
 export function Navbar({

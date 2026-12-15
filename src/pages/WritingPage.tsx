@@ -50,12 +50,8 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
 
   return (
     <div className="space-y-8">
-      <header className="border-b border-line-subtle pb-6">
+      <header className="border-b border-line-subtle pb-5">
         <h1 className="text-scale-xl font-bold text-ink">技术笔记与生活随笔</h1>
-        <p className="mt-2 text-scale-base text-ink-secondary">
-          按类别、标签或关键词检索；在仓库 <code className="font-mono">src/content/</code>{" "}
-          新增 Markdown 文件即可自动收录。
-        </p>
       </header>
 
       <div className="space-y-4">

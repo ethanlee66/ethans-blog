@@ -11,7 +11,6 @@ import {
   Sun,
 } from "lucide-react";
 import { ALL_POSTS } from "../data/posts";
-import { PROJECTS } from "../data/projects";
 import type { RouteView } from "../types/blog";
 import type { ThemeMode } from "../hooks/useTheme";
 import { cn } from "../utils/cn";
@@ -27,7 +26,7 @@ interface CommandPaletteProps {
 
 interface PaletteItem {
   id: string;
-  group: "导航" | "文章" | "作品" | "快捷操作";
+  group: "导航" | "文章" | "快捷操作";
   title: string;
   subtitle: string;
   keywords: string;
@@ -62,7 +61,7 @@ export function CommandPalette({
         id: "nav-home",
         group: "导航",
         title: "返回首页",
-        subtitle: "交互场画布与最新动态",
+        subtitle: "交互场画布与最新文章",
         keywords: "home index 首页",
         run: () => onNavigate({ page: "home" }),
       },
@@ -70,7 +69,7 @@ export function CommandPalette({
         id: "nav-notes",
         group: "导航",
         title: "技术笔记",
-        subtitle: "前端工程、Cloudflare 与交互动效",
+        subtitle: "按技术分类浏览文章",
         keywords: "notes tech 技术 笔记",
         run: () => onNavigate({ page: "writing", category: "note" }),
       },
@@ -78,25 +77,17 @@ export function CommandPalette({
         id: "nav-essays",
         group: "导航",
         title: "生活随笔",
-        subtitle: "日常记录与长期主义思考",
+        subtitle: "按随笔分类浏览文章",
         keywords: "essay life 随笔 生活",
         run: () => onNavigate({ page: "writing", category: "essay" }),
       },
       {
-        id: "nav-projects",
+        id: "nav-labs",
         group: "导航",
-        title: "作品集与互动实验室",
-        subtitle: "边缘测速探针 · 弹簧物理沙盒",
-        keywords: "projects lab portfolio 作品 实验",
-        run: () => onNavigate({ page: "projects" }),
-      },
-      {
-        id: "nav-about",
-        group: "导航",
-        title: "关于与部署说明",
-        subtitle: "站点架构与 Cloudflare 上线指南",
-        keywords: "about deploy cloudflare 关于",
-        run: () => onNavigate({ page: "about" }),
+        title: "互动实验室",
+        subtitle: "边缘节点探针 · 弹簧物理沙盒",
+        keywords: "labs cloudflare spring 实验",
+        run: () => onNavigate({ page: "labs" }),
       },
     ];
 
@@ -109,20 +100,11 @@ export function CommandPalette({
       run: () => onNavigate({ page: "article", slug: post.slug }),
     }));
 
-    const projectItems: PaletteItem[] = PROJECTS.map((project) => ({
-      id: `proj-${project.id}`,
-      group: "作品",
-      title: project.name,
-      subtitle: project.tagline,
-      keywords: `${project.name} ${project.tagline} ${project.stack.join(" ")}`,
-      run: () => onNavigate({ page: "projects" }),
-    }));
-
     const actionItems: PaletteItem[] = [
       {
         id: "act-theme",
         group: "快捷操作",
-        title: theme === "dark" ? "切换为浅色编辑纸张主题" : "切换为深色曜石主题",
+        title: theme === "dark" ? "切换为浅色主题" : "切换为深色主题",
         subtitle: "View Transitions 主题切换",
         keywords: "theme dark light 主题 深色 浅色",
         run: () =>
@@ -146,7 +128,7 @@ export function CommandPalette({
       },
     ];
 
-    return [...navItems, ...postItems, ...projectItems, ...actionItems];
+    return [...navItems, ...postItems, ...actionItems];
   }, [onNavigate, onNotify, onToggleTheme, theme]);
 
   const filtered = useMemo(() => {
@@ -179,11 +161,11 @@ export function CommandPalette({
     if (id === "act-copy-url") {
       return <Link2 className="h-4 w-4 text-ink-muted" aria-hidden="true" />;
     }
+    if (id === "nav-labs") {
+      return <FlaskConical className="h-4 w-4 text-ink-muted" aria-hidden="true" />;
+    }
     if (group === "文章") {
       return <BookOpen className="h-4 w-4 text-ink-muted" aria-hidden="true" />;
-    }
-    if (group === "作品") {
-      return <FlaskConical className="h-4 w-4 text-ink-muted" aria-hidden="true" />;
     }
     return <Compass className="h-4 w-4 text-ink-muted" aria-hidden="true" />;
   };
@@ -232,7 +214,7 @@ export function CommandPalette({
                   executeItem(filtered[boundedIndex]);
                 }
               }}
-              placeholder="搜索文章、作品、实验或输入指令..."
+              placeholder="搜索文章、实验室或输入指令..."
               aria-label="搜索命令或文章"
               className="w-full bg-transparent text-scale-base text-ink placeholder:text-ink-muted focus-visible:outline-none"
             />

@@ -6,8 +6,7 @@ export type RouteView =
   | { page: "home" }
   | { page: "writing"; category?: PostCategory | "all" }
   | { page: "article"; slug: string }
-  | { page: "projects" }
-  | { page: "about" };
+  | { page: "labs" };
 
 export interface HeadingItem {
   id: string;
@@ -27,22 +26,6 @@ export interface BlogPost {
   wordCount: number;
   body: string;
   headings: HeadingItem[];
-}
-
-export interface ProjectItem {
-  id: string;
-  name: string;
-  tagline: string;
-  year: string;
-  status: "production" | "experiment" | "archived";
-  stack: string[];
-  metricLabel: string;
-  metricValue: string;
-  summary: string;
-  highlights: string[];
-  repoUrl: string;
-  demoUrl?: string;
-  labId?: "edge-bench" | "spring-sandbox";
 }
 
 export interface EdgeTelemetry {
