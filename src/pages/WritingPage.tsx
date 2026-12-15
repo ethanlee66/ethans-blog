@@ -50,7 +50,7 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
 
   return (
     <div className="space-y-8">
-      <header className="border-b border-line-subtle pb-5">
+      <header>
         <h1 className="text-scale-xl font-bold text-ink">技术笔记与生活随笔</h1>
       </header>
 
@@ -67,10 +67,10 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
                   aria-selected={active}
                   onClick={() => setCategory(tab.value)}
                   className={cn(
-                    "ctrl-md rounded-md px-3 text-scale-base font-medium transition-colors cursor-pointer",
+                    "ctrl-md rounded-full px-3.5 text-scale-base font-medium transition-colors cursor-pointer",
                     active
-                      ? "bg-accent-soft text-accent"
-                      : "text-ink-secondary hover:bg-subtle hover:text-ink"
+                      ? "liquid-pill text-ink"
+                      : "text-ink-secondary hover:text-ink"
                   )}
                 >
                   {tab.label}
@@ -79,7 +79,7 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
             })}
           </div>
 
-          <div className="input-shell ctrl-md flex w-full items-center gap-2 rounded-md border border-line-default bg-base px-3 sm:w-72">
+          <div className="input-shell ctrl-md flex w-full items-center gap-2 rounded-full bg-base px-4 sm:w-72">
             <Search className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
             <input
               type="search"
@@ -131,7 +131,7 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
       </div>
 
       {ALL_POSTS.length === 0 ? (
-        <div className="border-y border-line-subtle py-12 text-center">
+        <div className="liquid-panel px-6 py-12 text-center">
           <p className="text-scale-base font-medium text-ink">暂无文章</p>
           <p className="mt-1 text-scale-sm text-ink-muted">
             在 <code className="font-mono">src/content/notes/</code> 或{" "}
@@ -139,7 +139,7 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
           </p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-lg border border-line-subtle bg-base px-6 py-12 text-center">
+        <div className="liquid-panel px-6 py-12 text-center">
           <p className="text-scale-base font-medium text-ink">没有符合当前条件的文章</p>
           <p className="mt-1 text-scale-sm text-ink-secondary">
             可以清空关键词或切换分类查看全部归档。

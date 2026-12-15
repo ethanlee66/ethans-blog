@@ -185,7 +185,7 @@ export function CommandPalette({
         <Dialog.Overlay className="fixed inset-0 z-50 bg-[var(--surface-overlay)]" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="popover-surface fixed top-[14vh] left-1/2 z-50 w-[min(92vw,36rem)] -translate-x-1/2 overflow-hidden rounded-xl border border-line-default"
+          className="popover-surface fixed top-[14vh] left-1/2 z-50 w-[min(92vw,36rem)] -translate-x-1/2 overflow-hidden rounded-2xl"
         >
           <Dialog.Title className="sr-only">站点命令面板</Dialog.Title>
 
