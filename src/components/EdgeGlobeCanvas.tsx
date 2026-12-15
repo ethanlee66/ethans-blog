@@ -146,11 +146,11 @@ export function EdgeGlobeCanvas({ theme }: EdgeGlobeCanvasProps) {
     let rotX = defaultRotX;
     let velY = 0;
     let velX = 0;
-    let targetRotX = defaultRotX;
     let dragging = false;
     let hovering = false;
     let lastDragX = 0;
     let lastDragY = 0;
+    let lastDragTime = 0;
     let lastFrameTime = performance.now();
     let rafId: number | null = null;
     const autoSpinRadPerSec = -0.14;
@@ -187,15 +187,15 @@ export function EdgeGlobeCanvas({ theme }: EdgeGlobeCanvasProps) {
       ctx.clearRect(0, 0, width, height);
 
       if (!dragging && !reducedMotion) {
-        rotY += velY + (hovering ? autoSpinRadPerSec * 0.35 : autoSpinRadPerSec) * dt;
-        if (hovering) {
-          rotX += (targetRotX - rotX) * 0.08;
-        } else {
-          rotX = Math.max(-0.85, Math.min(0.85, rotX + velX));
-          rotX += (defaultRotX - rotX) * 0.015;
-        }
-        velY *= 0.93;
-        velX *= 0.93;
+        const spinFactor = hovering ? 0.3 : 1;
+        rotY += velY + autoSpinRadPerSec * spinFactor * dt;
+        rotX = Math.max(-0.95, Math.min(0.95, rotX + velX));
+
+        const damping = Math.pow(0.92, dt * 60);
+        velY *= damping;
+        velX *= damping;
+        if (Math.abs(velY) < 0.0001) velY = 0;
+        if (Math.abs(velX) < 0.0001) velX = 0;
       }
 
       const { cx, cy, radius } = getGeometry();
@@ -352,12 +352,14 @@ export function EdgeGlobeCanvas({ theme }: EdgeGlobeCanvasProps) {
     };
 
     const handlePointerDown = (event: PointerEvent) => {
-      if (reducedMotion) return;
+      if (reducedMotion || event.button !== 0) return;
+      event.preventDefault();
       dragging = true;
       velY = 0;
       velX = 0;
       lastDragX = event.clientX;
       lastDragY = event.clientY;
+      lastDragTime = performance.now();
       canvas.setPointerCapture(event.pointerId);
       schedule();
     };
@@ -369,19 +371,22 @@ export function EdgeGlobeCanvas({ theme }: EdgeGlobeCanvasProps) {
         const dy = event.clientY - lastDragY;
         lastDragX = event.clientX;
         lastDragY = event.clientY;
-        velY = dx * 0.0075;
-        velX = dy * 0.0055;
-        rotY += velY;
-        rotX = Math.max(-0.85, Math.min(0.85, rotX + velX));
+        lastDragTime = performance.now();
+
+        const { radius } = getGeometry();
+        const scale = 1.15 / Math.max(100, radius);
+        const stepY = dx * scale;
+        const stepX = -dy * scale;
+
+        rotY += stepY;
+        rotX = Math.max(-0.95, Math.min(0.95, rotX + stepX));
+        velY = velY * 0.4 + stepY * 0.6;
+        velX = velX * 0.4 + stepX * 0.6;
         schedule();
         return;
       }
 
       hovering = true;
-      const rect = canvas.getBoundingClientRect();
-      const ny = (event.clientY - rect.top) / rect.height - 0.5;
-      targetRotX = Math.max(-0.6, Math.min(0.6, defaultRotX + ny * 0.36));
-      schedule();
     };
 
     const handlePointerLeave = () => {
@@ -391,6 +396,10 @@ export function EdgeGlobeCanvas({ theme }: EdgeGlobeCanvasProps) {
     const handlePointerUp = (event: PointerEvent) => {
       if (!dragging) return;
       dragging = false;
+      if (performance.now() - lastDragTime > 80) {
+        velY = 0;
+        velX = 0;
+      }
       if (canvas.hasPointerCapture(event.pointerId)) {
         canvas.releasePointerCapture(event.pointerId);
       }
@@ -434,7 +443,7 @@ export function EdgeGlobeCanvas({ theme }: EdgeGlobeCanvasProps) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="block h-full w-full touch-pan-y cursor-grab active:cursor-grabbing"
+      className="block h-full w-full select-none touch-pan-y cursor-grab active:cursor-grabbing"
     />
   );
 }
