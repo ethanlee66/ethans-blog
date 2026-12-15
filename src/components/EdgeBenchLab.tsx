@@ -109,7 +109,7 @@ export function EdgeBenchLab({ compact = false, indexCode }: EdgeBenchLabProps) 
           {indexCode && (
             <div className="font-mono text-scale-xs text-ink-muted">{indexCode}</div>
           )}
-          <h3 className="mt-0.5 text-scale-lg font-semibold text-ink">
+          <h3 className="mt-0.5 text-scale-md font-semibold text-ink">
             Cloudflare 边缘节点探针
           </h3>
           {!compact && (
@@ -149,7 +149,7 @@ export function EdgeBenchLab({ compact = false, indexCode }: EdgeBenchLabProps) 
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-y border-line-subtle py-4 sm:grid-cols-4">
           <div>
             <dt className="text-scale-xs text-ink-muted">边缘机房</dt>
-            <dd className="mt-0.5 font-mono text-scale-md font-semibold text-ink">
+            <dd className="mt-0.5 font-mono text-scale-base font-semibold text-ink">
               {loadingTelemetry ? "..." : telemetry?.colo ?? "—"}
             </dd>
           </div>
@@ -169,7 +169,7 @@ export function EdgeBenchLab({ compact = false, indexCode }: EdgeBenchLabProps) 
           </div>
           <div>
             <dt className="text-scale-xs text-ink-muted">状态</dt>
-            <dd className="mt-0.5 inline-flex items-center gap-1.5 text-scale-sm font-medium text-ok">
+            <dd className="mt-0.5 inline-flex items-center gap-1.5 text-scale-base font-medium text-ok">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">
                 {loadingTelemetry
@@ -258,19 +258,19 @@ export function EdgeBenchLab({ compact = false, indexCode }: EdgeBenchLabProps) 
         <dl className="grid grid-cols-3 gap-4 border-t border-line-subtle pt-3">
           <div>
             <dt className="text-scale-xs text-ink-muted">MIN</dt>
-            <dd className="mt-0.5 text-scale-base font-semibold text-ink tabular-nums">
+            <dd className="mt-0.5 text-scale-md font-semibold text-ink tabular-nums">
               {minRtt !== null ? `${minRtt.toFixed(1)} ms` : "—"}
             </dd>
           </div>
           <div>
             <dt className="text-scale-xs text-ink-muted">P50</dt>
-            <dd className="mt-0.5 text-scale-base font-semibold text-ink tabular-nums">
+            <dd className="mt-0.5 text-scale-md font-semibold text-ink tabular-nums">
               {p50Rtt !== null ? `${p50Rtt.toFixed(1)} ms` : "—"}
             </dd>
           </div>
           <div>
             <dt className="text-scale-xs text-ink-muted">P95</dt>
-            <dd className="mt-0.5 text-scale-base font-semibold text-ink tabular-nums">
+            <dd className="mt-0.5 text-scale-md font-semibold text-ink tabular-nums">
               {p95Rtt !== null ? `${p95Rtt.toFixed(1)} ms` : "—"}
             </dd>
           </div>

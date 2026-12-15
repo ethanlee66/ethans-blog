@@ -1,6 +1,8 @@
 /*
  * 全局设计语义令牌（单一真源）
  * 深浅主题共享同一套字号、字重、行高与圆角体系，仅切换色值。
+ * 严格遵循 frontend-standards 字号阶梯（基于根字号 16px，常规界面最小 12px）：
+ *   12px / 13px / 14px / 16px / 20px / 28px (+ 首屏展示标题 clamp)
  */
 
 :root {
@@ -12,14 +14,14 @@
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas,
     "Liberation Mono", monospace;
 
-  /* 字号阶梯（最小 12px） */
-  --text-xs: 0.75rem;      /* 12px：标签、日期、元信息 */
-  --text-sm: 0.8125rem;    /* 13px：辅助说明、导航项、紧凑按钮 */
-  --text-base: 0.875rem;   /* 14px：工具栏、表单、面板正文 */
-  --text-md: 1rem;         /* 16px：长文档阅读正文、区块标题 */
-  --text-lg: 1.25rem;      /* 20px：二级页面标题、卡片主标题 */
-  --text-xl: 1.75rem;      /* 28px：核心指标大数字、文章主标题 */
-  --text-hero: clamp(2.65rem, 6.2vw, 4.75rem); /* 仅用于首屏展示型主视觉标题 */
+  /* 语义字号阶梯（独立于 Tailwind 内置 --text-*，避免层叠覆盖） */
+  --fs-xs: 0.75rem;        /* 12px：表头、标签、徽标、时间、来源等元信息 */
+  --fs-sm: 0.8125rem;      /* 13px：辅助说明、页头副标题、紧凑按钮与次级控件 */
+  --fs-base: 0.875rem;     /* 14px：工具/面板正文、表单与常规导航控件 */
+  --fs-md: 1rem;           /* 16px：区块/面板/弹窗标题；长文档阅读正文 */
+  --fs-lg: 1.25rem;        /* 20px：二级区块标题、文章二级标题 */
+  --fs-xl: 1.75rem;        /* 28px：页面主标题、核心指标大数字 */
+  --fs-hero: clamp(2.5rem, 5.6vw, 4.25rem); /* 仅用于首屏展示型主视觉标题 */
 
   /* 控件高度三档 */
   --control-h-sm: 28px;
@@ -42,7 +44,7 @@
   --surface-base: #fcfbf8;
   --surface-subtle: #efede6;
   --surface-elevated: #ffffff;
-  --surface-glass: rgba(247, 246, 242, 0.84);
+  --surface-glass: rgba(247, 246, 242, 0.86);
   --surface-overlay: rgba(17, 20, 24, 0.44);
 
   /* 文字层级（正文 WCAG AA >= 4.5:1） */
@@ -105,7 +107,7 @@
   --surface-base: #14171d;
   --surface-subtle: #1b1f27;
   --surface-elevated: #212631;
-  --surface-glass: rgba(14, 16, 20, 0.82);
+  --surface-glass: rgba(14, 16, 20, 0.84);
   --surface-overlay: rgba(6, 8, 12, 0.68);
 
   /* 深色文字（不用纯白 #fff） */
@@ -153,13 +155,19 @@
     0 0 0 1px var(--border-default);
 }
 
-/* 全局基础排版与表单继承（禁止使用 font: inherit 简写） */
-html,
+/* 根元素保持 16px 基准以保证 rem 精确映射，正文默认 14px 施加于 body */
+html {
+  font-size: 16px;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
-  font-size: var(--text-base);
+  font-size: var(--fs-base);
   line-height: 1.55;
   color: var(--text-primary);
   background-color: var(--surface-canvas);
@@ -168,6 +176,7 @@ body {
   overflow-x: clip;
 }
 
+/* 表单控件继承字体（禁止使用 font: inherit 简写） */
 button,
 input,
 textarea,

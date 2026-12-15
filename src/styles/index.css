@@ -1,5 +1,5 @@
-@import "./tokens.css";
 @import "tailwindcss";
+@import "./tokens.css";
 
 @theme inline {
   --font-sans: var(--font-sans);
@@ -30,41 +30,41 @@
   --color-chart-3: var(--chart-3);
 }
 
-/* 语义字号工具类 */
+/* 统一语义字号阶梯（基于根 16px，精确对应 12 / 13 / 14 / 16 / 20 / 28px） */
 .text-scale-xs {
-  font-size: var(--text-xs);
-  line-height: 1.4;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
 }
 
 .text-scale-sm {
-  font-size: var(--text-sm);
+  font-size: var(--fs-sm);
   line-height: 1.5;
 }
 
 .text-scale-base {
-  font-size: var(--text-base);
+  font-size: var(--fs-base);
   line-height: 1.6;
 }
 
 .text-scale-md {
-  font-size: var(--text-md);
-  line-height: 1.75;
+  font-size: var(--fs-md);
+  line-height: 1.55;
 }
 
 .text-scale-lg {
-  font-size: var(--text-lg);
+  font-size: var(--fs-lg);
   line-height: 1.35;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 .text-scale-xl {
-  font-size: var(--text-xl);
+  font-size: var(--fs-xl);
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
 .text-scale-hero {
-  font-size: var(--text-hero);
+  font-size: var(--fs-hero);
   line-height: 1.08;
   letter-spacing: -0.03em;
 }
@@ -95,9 +95,9 @@
   box-shadow: var(--shadow-popover);
 }
 
-/* 长文档阅读排版（正文 16px） */
+/* 长文档阅读排版（正文严格 16px） */
 .article-prose {
-  font-size: var(--text-md);
+  font-size: var(--fs-md);
   line-height: 1.82;
   color: var(--text-primary);
 }
@@ -111,17 +111,17 @@
   margin-bottom: 0.75rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--border-subtle);
-  font-size: var(--text-lg);
+  font-size: var(--fs-lg);
   font-weight: 600;
   line-height: 1.35;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   scroll-margin-top: 84px;
 }
 
 .article-prose h3 {
   margin-top: 1.6rem;
   margin-bottom: 0.5rem;
-  font-size: var(--text-md);
+  font-size: var(--fs-md);
   font-weight: 600;
   line-height: 1.45;
   scroll-margin-top: 84px;
@@ -168,7 +168,7 @@
 
 .article-prose code.inline-code {
   font-family: var(--font-mono);
-  font-size: var(--text-sm);
+  font-size: var(--fs-sm);
   padding: 0.12rem 0.38rem;
   border-radius: var(--radius-sm);
   background-color: var(--surface-subtle);

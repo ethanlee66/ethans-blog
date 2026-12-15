@@ -169,7 +169,7 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
                     aria-pressed={active}
                     onClick={() => setFieldMode(item.value)}
                     className={cn(
-                      "relative pb-1 text-scale-xs font-medium transition-colors cursor-pointer",
+                      "relative pb-1 text-scale-sm font-medium transition-colors cursor-pointer",
                       active ? "text-accent" : "text-ink-muted hover:text-ink"
                     )}
                   >
@@ -246,7 +246,7 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
           </div>
 
           {!hasPosts ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-y border-line-subtle py-6 text-scale-sm text-ink-muted">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-y border-line-subtle py-6 text-scale-base text-ink-muted">
               <span>暂无已发布文章</span>
               <span className="font-mono text-scale-xs">
                 src/content/notes/ · src/content/essays/

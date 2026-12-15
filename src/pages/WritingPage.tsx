@@ -67,7 +67,7 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
                   aria-selected={active}
                   onClick={() => setCategory(tab.value)}
                   className={cn(
-                    "ctrl-md rounded-md px-3 text-scale-sm font-medium transition-colors cursor-pointer",
+                    "ctrl-md rounded-md px-3 text-scale-base font-medium transition-colors cursor-pointer",
                     active
                       ? "bg-accent-soft text-accent"
                       : "text-ink-secondary hover:bg-subtle hover:text-ink"
@@ -87,7 +87,7 @@ export function WritingPage({ initialCategory = "all", onNavigate }: WritingPage
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="筛选标题、摘要或标签..."
               aria-label="筛选文章关键词"
-              className="w-full bg-transparent text-scale-sm text-ink placeholder:text-ink-muted focus-visible:outline-none"
+              className="w-full bg-transparent text-scale-base text-ink placeholder:text-ink-muted focus-visible:outline-none"
             />
           </div>
         </div>

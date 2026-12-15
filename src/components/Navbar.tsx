@@ -50,7 +50,7 @@ export function Navbar({
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, { page: "home" })}
-          className="inline-flex items-center gap-2.5 text-scale-base font-semibold tracking-tight text-ink transition-colors hover:text-accent"
+          className="inline-flex items-center gap-2.5 text-scale-md font-semibold tracking-tight text-ink transition-colors hover:text-accent"
         >
           <span
             aria-hidden="true"
@@ -69,7 +69,7 @@ export function Navbar({
                 onClick={(e) => handleLinkClick(e, item.target)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative py-1 text-scale-sm font-medium transition-colors",
+                  "relative py-1 text-scale-base font-medium transition-colors",
                   active ? "text-ink" : "text-ink-muted hover:text-ink"
                 )}
               >
@@ -90,10 +90,10 @@ export function Navbar({
             type="button"
             onClick={onOpenCommand}
             aria-label="打开命令面板"
-            className="ctrl-md inline-flex items-center gap-1.5 rounded-md px-2.5 text-scale-xs font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink cursor-pointer"
+            className="ctrl-md inline-flex items-center gap-1.5 rounded-md px-2.5 text-scale-sm font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink cursor-pointer"
           >
             <Command className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="font-mono text-scale-xs text-ink-muted">⌘K</span>
+            <span className="font-mono text-scale-sm text-ink-muted">⌘K</span>
           </button>
 
           <span aria-hidden="true" className="h-3.5 w-px bg-line-subtle" />
@@ -126,7 +126,7 @@ export function Navbar({
               onClick={(e) => handleLinkClick(e, item.target)}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "shrink-0 text-scale-sm font-medium transition-colors",
+                "shrink-0 text-scale-base font-medium transition-colors",
                 active ? "text-accent" : "text-ink-muted hover:text-ink"
               )}
             >

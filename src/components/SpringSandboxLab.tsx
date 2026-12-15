@@ -141,7 +141,7 @@ export function SpringSandboxLab({ compact = false, indexCode }: SpringSandboxLa
           {indexCode && (
             <div className="font-mono text-scale-xs text-ink-muted">{indexCode}</div>
           )}
-          <h3 className="mt-0.5 text-scale-lg font-semibold text-ink">
+          <h3 className="mt-0.5 text-scale-md font-semibold text-ink">
             二阶弹簧物理沙盒
           </h3>
           {!compact && (
@@ -157,7 +157,7 @@ export function SpringSandboxLab({ compact = false, indexCode }: SpringSandboxLa
               key={preset.label}
               type="button"
               onClick={() => applyPreset(preset)}
-              className="ctrl-sm rounded px-2 text-scale-xs font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink cursor-pointer"
+              className="ctrl-sm rounded px-2 text-scale-sm font-medium text-ink-secondary transition-colors hover:bg-subtle hover:text-ink cursor-pointer"
             >
               {preset.label}
             </button>
@@ -218,7 +218,7 @@ export function SpringSandboxLab({ compact = false, indexCode }: SpringSandboxLa
         <div className="flex flex-col justify-between gap-4">
           <div className={compact ? "grid grid-cols-3 gap-4 border-t border-line-subtle pt-3" : "space-y-3.5"}>
             <label className="block">
-              <div className="mb-1.5 flex items-center justify-between text-scale-xs">
+              <div className="mb-1.5 flex items-center justify-between text-scale-sm">
                 <span className="text-ink-muted">刚度 k</span>
                 <span className="font-medium text-ink tabular-nums">{stiffness}</span>
               </div>
@@ -234,7 +234,7 @@ export function SpringSandboxLab({ compact = false, indexCode }: SpringSandboxLa
             </label>
 
             <label className="block">
-              <div className="mb-1.5 flex items-center justify-between text-scale-xs">
+              <div className="mb-1.5 flex items-center justify-between text-scale-sm">
                 <span className="text-ink-muted">阻尼 c</span>
                 <span className="font-medium text-ink tabular-nums">{damping}</span>
               </div>
@@ -250,7 +250,7 @@ export function SpringSandboxLab({ compact = false, indexCode }: SpringSandboxLa
             </label>
 
             <label className="block">
-              <div className="mb-1.5 flex items-center justify-between text-scale-xs">
+              <div className="mb-1.5 flex items-center justify-between text-scale-sm">
                 <span className="text-ink-muted">质量 m</span>
                 <span className="font-medium text-ink tabular-nums">{mass.toFixed(1)}</span>
               </div>
