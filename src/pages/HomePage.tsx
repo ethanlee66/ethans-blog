@@ -1,10 +1,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { ALL_POSTS } from "../data/posts";
-import {
-  TopographicCanvas,
-  type TopoTelemetry,
-} from "../components/TopographicCanvas";
+import { EdgeGlobeCanvas } from "../components/EdgeGlobeCanvas";
 import { EdgeBenchLab } from "../components/EdgeBenchLab";
 import { SpringSandboxLab } from "../components/SpringSandboxLab";
 import { fetchEdgeTelemetry } from "../services/edgeApi";
@@ -19,13 +16,6 @@ interface HomePageProps {
 
 export function HomePage({ theme, onNavigate }: HomePageProps) {
   const [edge, setEdge] = useState<EdgeTelemetry | null>(null);
-  const [topoHud, setTopoHud] = useState<TopoTelemetry>({
-    x: null,
-    y: null,
-    elevation: null,
-    levels: 9,
-    active: false,
-  });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -51,90 +41,57 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
   return (
     <div>
       <section
-        aria-label="等高线地形交互主视觉"
+        aria-label="3D 边缘网络地球仪主视觉"
         className="relative w-full overflow-hidden border-b border-line-subtle bg-canvas"
       >
         <div className="absolute inset-0">
-          <TopographicCanvas theme={theme} onTelemetry={setTopoHud} />
+          <EdgeGlobeCanvas theme={theme} activeColo={edge?.colo} />
         </div>
 
-        <div className="pointer-events-none relative z-10 mx-auto flex min-h-[420px] max-w-6xl flex-col justify-end px-5 pt-20 pb-14 sm:min-h-[480px] sm:px-8 sm:pt-24 sm:pb-16">
-          <div className="grid gap-10 lg:grid-cols-[1fr_240px] lg:items-end">
-            <div>
-              <div className="inline-flex items-center gap-2 font-mono text-scale-xs text-ink-secondary tabular-nums">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ok" />
-                <span>
-                  {edge
-                    ? `EDGE ${edge.colo} · ${edge.httpProtocol} · ${edge.tlsVersion}`
-                    : "CLOUDFLARE WORKERS"}
+        <div className="pointer-events-none relative z-10 mx-auto flex min-h-[420px] max-w-6xl flex-col justify-between px-5 py-12 sm:min-h-[480px] sm:px-8 sm:py-16">
+          <div className="inline-flex items-center gap-2 font-mono text-scale-xs text-ink-secondary tabular-nums">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ok" />
+            <span>
+              {edge
+                ? `EDGE ${edge.colo} · ${edge.httpProtocol} · ${edge.tlsVersion}`
+                : "CLOUDFLARE WORKERS"}
+            </span>
+          </div>
+
+          <div className="max-w-lg">
+            <h1 className="text-scale-hero font-bold text-ink">Ethan's Blog</h1>
+
+            <div className="pointer-events-auto mt-8 flex flex-wrap items-center gap-6">
+              <a
+                href={routeToHref({ page: "writing", category: "all" })}
+                onClick={(e) => handleLink(e, { page: "writing", category: "all" })}
+                className="group inline-flex items-center gap-2 text-scale-base font-medium text-ink transition-colors hover:text-accent"
+              >
+                <span className="font-mono text-scale-xs text-ink-muted">01</span>
+                <span className="border-b border-line-strong pb-0.5 transition-colors group-hover:border-accent">
+                  文章归档
                 </span>
-              </div>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </a>
 
-              <h1 className="text-scale-hero mt-4 font-bold text-ink">
-                Ethan's Blog
-              </h1>
-
-              <div className="pointer-events-auto mt-8 flex flex-wrap items-center gap-6">
-                <a
-                  href={routeToHref({ page: "writing", category: "all" })}
-                  onClick={(e) => handleLink(e, { page: "writing", category: "all" })}
-                  className="group inline-flex items-center gap-2 text-scale-base font-medium text-ink transition-colors hover:text-accent"
-                >
-                  <span className="font-mono text-scale-xs text-ink-muted">01</span>
-                  <span className="border-b border-line-strong pb-0.5 transition-colors group-hover:border-accent">
-                    文章归档
-                  </span>
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </a>
-
-                <a
-                  href={routeToHref({ page: "labs" })}
-                  onClick={(e) => handleLink(e, { page: "labs" })}
-                  className="group inline-flex items-center gap-2 text-scale-base font-medium text-ink transition-colors hover:text-accent"
-                >
-                  <span className="font-mono text-scale-xs text-ink-muted">02</span>
-                  <span className="border-b border-line-strong pb-0.5 transition-colors group-hover:border-accent">
-                    互动实验室
-                  </span>
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </a>
-              </div>
+              <a
+                href={routeToHref({ page: "labs" })}
+                onClick={(e) => handleLink(e, { page: "labs" })}
+                className="group inline-flex items-center gap-2 text-scale-base font-medium text-ink transition-colors hover:text-accent"
+              >
+                <span className="font-mono text-scale-xs text-ink-muted">02</span>
+                <span className="border-b border-line-strong pb-0.5 transition-colors group-hover:border-accent">
+                  互动实验室
+                </span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </a>
             </div>
-
-            <dl className="hidden space-y-3.5 border-l border-line-subtle pl-5 lg:block">
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-scale-xs text-ink-muted">EDGE</dt>
-                <dd className="font-mono text-scale-xs font-medium text-ink tabular-nums">
-                  {edge ? `${edge.colo} / ${edge.country}` : "—"}
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-scale-xs text-ink-muted">CONTOUR</dt>
-                <dd className="font-mono text-scale-xs font-medium text-ink tabular-nums">
-                  {topoHud.levels} ISO
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-scale-xs text-ink-muted">ELEV</dt>
-                <dd className="font-mono text-scale-xs font-medium text-ink tabular-nums">
-                  {topoHud.active && topoHud.elevation !== null
-                    ? `${topoHud.elevation >= 0 ? "+" : ""}${topoHud.elevation.toFixed(2)}`
-                    : "REST"}
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-scale-xs text-ink-muted">INDEX</dt>
-                <dd className="font-mono text-scale-xs font-medium text-ink tabular-nums">
-                  {notesCount}N · {essaysCount}E
-                </dd>
-              </div>
-            </dl>
           </div>
         </div>
       </section>
