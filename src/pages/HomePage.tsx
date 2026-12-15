@@ -40,31 +40,6 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
       </section>
 
       <div className="mx-auto max-w-5xl space-y-16 px-5 pb-12 sm:px-6">
-        <section aria-labelledby="home-labs-heading">
-          <div className="mb-5 flex items-baseline justify-between gap-4">
-            <h2 id="home-labs-heading" className="text-scale-lg font-semibold text-ink">
-              实验室
-            </h2>
-            <a
-              href={routeToHref({ page: "labs" })}
-              onClick={(e) => handleLink(e, { page: "labs" })}
-              className="inline-flex items-center gap-1 text-scale-sm font-medium text-accent transition-colors hover:text-accent-hover"
-            >
-              <span>完整实验室</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
-
-          <div className="grid gap-5 lg:grid-cols-2">
-            <div className="rounded-2xl bg-base p-6 sm:p-7">
-              <EdgeBenchLab compact />
-            </div>
-            <div className="rounded-2xl bg-base p-6 sm:p-7">
-              <SpringSandboxLab compact />
-            </div>
-          </div>
-        </section>
-
         <section aria-labelledby="home-writing-heading">
           <div className="mb-5 flex items-baseline justify-between gap-4">
             <h2 id="home-writing-heading" className="text-scale-lg font-semibold text-ink">
@@ -138,6 +113,31 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
               ))}
             </div>
           )}
+        </section>
+
+        <section aria-labelledby="home-labs-heading">
+          <div className="mb-5 flex items-baseline justify-between gap-4">
+            <h2 id="home-labs-heading" className="text-scale-lg font-semibold text-ink">
+              实验室
+            </h2>
+            <a
+              href={routeToHref({ page: "labs" })}
+              onClick={(e) => handleLink(e, { page: "labs" })}
+              className="inline-flex items-center gap-1 text-scale-sm font-medium text-accent transition-colors hover:text-accent-hover"
+            >
+              <span>完整实验室</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="rounded-2xl bg-base p-6 sm:p-7">
+              <EdgeBenchLab compact />
+            </div>
+            <div className="rounded-2xl bg-base p-6 sm:p-7">
+              <SpringSandboxLab compact />
+            </div>
+          </div>
         </section>
       </div>
     </div>
