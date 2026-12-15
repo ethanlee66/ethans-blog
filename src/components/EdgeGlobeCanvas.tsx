@@ -1,43 +1,37 @@
 import { useEffect, useRef } from "react";
 import type { ThemeMode } from "../hooks/useTheme";
 
-interface EdgePop {
-  code: string;
+interface WorldCity {
+  name: string;
+  timeZone: string;
   lat: number;
   lon: number;
 }
 
-const EDGE_POPS: readonly EdgePop[] = [
-  { code: "NRT", lat: 35.68, lon: 139.69 },
-  { code: "ICN", lat: 37.56, lon: 126.97 },
-  { code: "HKG", lat: 22.32, lon: 114.17 },
-  { code: "SIN", lat: 1.35, lon: 103.82 },
-  { code: "SYD", lat: -33.86, lon: 151.21 },
-  { code: "BOM", lat: 19.08, lon: 72.88 },
-  { code: "SFO", lat: 37.77, lon: -122.42 },
-  { code: "LAX", lat: 34.05, lon: -118.24 },
-  { code: "IAD", lat: 38.9, lon: -77.04 },
-  { code: "LHR", lat: 51.5, lon: -0.13 },
-  { code: "FRA", lat: 50.11, lon: 8.68 },
-  { code: "AMS", lat: 52.37, lon: 4.9 },
+const WORLD_CITIES: readonly WorldCity[] = [
+  { name: "上海", timeZone: "Asia/Shanghai", lat: 31.23, lon: 121.47 },
+  { name: "东京", timeZone: "Asia/Tokyo", lat: 35.68, lon: 139.69 },
+  { name: "新加坡", timeZone: "Asia/Singapore", lat: 1.35, lon: 103.82 },
+  { name: "悉尼", timeZone: "Australia/Sydney", lat: -33.86, lon: 151.21 },
+  { name: "迪拜", timeZone: "Asia/Dubai", lat: 25.2, lon: 55.27 },
+  { name: "伦敦", timeZone: "Europe/London", lat: 51.5, lon: -0.13 },
+  { name: "纽约", timeZone: "America/New_York", lat: 40.71, lon: -74.0 },
+  { name: "旧金山", timeZone: "America/Los_Angeles", lat: 37.77, lon: -122.42 },
+  { name: "圣保罗", timeZone: "America/Sao_Paulo", lat: -23.55, lon: -46.63 },
 ];
 
-const EDGE_ARCS: readonly (readonly [number, number])[] = [
+const CITY_ARCS: readonly (readonly [number, number])[] = [
   [0, 1],
   [0, 2],
-  [1, 2],
+  [1, 3],
   [2, 3],
-  [0, 3],
-  [3, 4],
   [2, 4],
-  [3, 5],
-  [0, 6],
+  [4, 5],
+  [5, 6],
   [6, 7],
+  [7, 1],
   [6, 8],
-  [8, 9],
-  [9, 10],
-  [9, 11],
-  [10, 5],
+  [5, 8],
 ];
 
 interface Vec3 {
@@ -88,15 +82,25 @@ function interpolateArc3D(a: Vec3, b: Vec3, steps: number, lift: number): Vec3[]
   return pts;
 }
 
-interface EdgeGlobeCanvasProps {
-  theme: ThemeMode;
-  activeColo?: string;
+function formatCityTime(timeZone: string, date: Date): string {
+  try {
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(date);
+  } catch {
+    return "--:--";
+  }
 }
 
-export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
+interface EdgeGlobeCanvasProps {
+  theme: ThemeMode;
+}
+
+export function EdgeGlobeCanvas({ theme }: EdgeGlobeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const activeColoRef = useRef(activeColo);
-  activeColoRef.current = activeColo;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -106,22 +110,35 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-    const popUnits = EDGE_POPS.map((pop) => ({
-      ...pop,
-      unit: latLonToUnit(pop.lat, pop.lon),
+    const cityNodes = WORLD_CITIES.map((city) => ({
+      ...city,
+      unit: latLonToUnit(city.lat, city.lon),
+      isLocal: city.timeZone === localTimeZone,
+      timeText: formatCityTime(city.timeZone, new Date()),
     }));
 
-    const arcPaths = EDGE_ARCS.map(([ia, ib]) => ({
+    const refreshClocks = () => {
+      const now = new Date();
+      for (const node of cityNodes) {
+        node.timeText = formatCityTime(node.timeZone, now);
+      }
+    };
+
+    const clockTimer = window.setInterval(refreshClocks, 15000);
+
+    const arcPaths = CITY_ARCS.map(([ia, ib]) => ({
       ia,
       ib,
-      points: interpolateArc3D(popUnits[ia].unit, popUnits[ib].unit, 26, 0.14),
+      points: interpolateArc3D(cityNodes[ia].unit, cityNodes[ib].unit, 26, 0.14),
     }));
 
-    // 默认面向亚太边缘集群（NRT / HKG / SIN / SYD），若匹配到访客真实节点则微调朝向
-    const matchedPop = popUnits.find((p) => p.code === activeColoRef.current);
-    const defaultRotY = matchedPop ? (-matchedPop.lon * Math.PI) / 180 + 0.15 : -2.02;
-    const defaultRotX = matchedPop ? Math.max(-0.45, Math.min(0.45, (matchedPop.lat * Math.PI) / 180 * 0.5)) : 0.22;
+    const localCity = cityNodes.find((c) => c.isLocal);
+    const defaultRotY = localCity ? (-localCity.lon * Math.PI) / 180 + 0.15 : -2.05;
+    const defaultRotX = localCity
+      ? Math.max(-0.4, Math.min(0.4, ((localCity.lat * Math.PI) / 180) * 0.45))
+      : 0.22;
 
     let width = 0;
     let height = 0;
@@ -146,6 +163,8 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
         accent: styles.getPropertyValue("--field-active").trim(),
         fg: styles.getPropertyValue("--text-primary").trim(),
         muted: styles.getPropertyValue("--text-muted").trim(),
+        sans: styles.getPropertyValue("--font-sans").trim() || "sans-serif",
+        mono: styles.getPropertyValue("--font-mono").trim() || "monospace",
       };
     };
 
@@ -153,7 +172,7 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
 
     const getGeometry = () => {
       const isCompact = width < 768;
-      const cx = isCompact ? width * 0.78 : width * 0.74;
+      const cx = isCompact ? width * 0.78 : width * 0.73;
       const cy = isCompact ? height * 0.44 : height * 0.52;
       const radius = isCompact
         ? Math.min(width * 0.46, height * 0.44)
@@ -180,7 +199,6 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
       }
 
       const { cx, cy, radius } = getGeometry();
-      const highlightCode = activeColoRef.current;
 
       // 外轮廓圆环
       ctx.beginPath();
@@ -235,12 +253,9 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
         ctx.stroke();
       }
 
-      // 3D 球面大圆飞线
+      // 3D 球面大圆航线
       for (const arc of arcPaths) {
-        const isHighlightArc =
-          highlightCode !== undefined &&
-          (popUnits[arc.ia].code === highlightCode || popUnits[arc.ib].code === highlightCode);
-
+        const isLocalArc = cityNodes[arc.ia].isLocal || cityNodes[arc.ib].isLocal;
         let drawing = false;
         ctx.beginPath();
         for (const pt of arc.points) {
@@ -256,22 +271,20 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
           }
         }
         ctx.strokeStyle = palette.accent;
-        ctx.globalAlpha = isHighlightArc ? 0.82 : 0.4;
-        ctx.lineWidth = isHighlightArc ? 1.45 : 1;
+        ctx.globalAlpha = isLocalArc ? 0.78 : 0.36;
+        ctx.lineWidth = isLocalArc ? 1.4 : 0.95;
         ctx.stroke();
       }
 
-      // 边缘 PoP 节点与标签
-      ctx.font = '500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace';
-      for (const pop of popUnits) {
-        const rp = rotatePoint(pop.unit, rotY, rotX);
+      // 世界城市节点与实时当地时刻（HH:mm）
+      for (const city of cityNodes) {
+        const rp = rotatePoint(city.unit, rotY, rotX);
         if (rp.z < -0.04) continue;
         const sx = cx + rp.x * radius;
         const sy = cy + rp.y * radius;
         const depthAlpha = Math.min(1, 0.35 + rp.z * 0.7);
-        const isLive = pop.code === highlightCode;
 
-        if (isLive) {
+        if (city.isLocal) {
           ctx.beginPath();
           ctx.arc(sx, sy, 7, 0, Math.PI * 2);
           ctx.strokeStyle = palette.accent;
@@ -281,15 +294,22 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
         }
 
         ctx.beginPath();
-        ctx.arc(sx, sy, isLive ? 3.5 : 2.6, 0, Math.PI * 2);
+        ctx.arc(sx, sy, city.isLocal ? 3.5 : 2.6, 0, Math.PI * 2);
         ctx.fillStyle = palette.accent;
         ctx.globalAlpha = 0.95 * depthAlpha;
         ctx.fill();
 
-        if (rp.z > 0.16) {
-          ctx.fillStyle = isLive ? palette.fg : palette.muted;
-          ctx.globalAlpha = (isLive ? 0.95 : 0.78) * depthAlpha;
-          ctx.fillText(pop.code, sx + 7, sy + 4);
+        if (rp.z > 0.22) {
+          ctx.font = `500 12px ${palette.sans}`;
+          ctx.fillStyle = city.isLocal ? palette.fg : palette.muted;
+          ctx.globalAlpha = (city.isLocal ? 0.96 : 0.8) * depthAlpha;
+          ctx.fillText(city.name, sx + 8, sy + 4);
+
+          const nameWidth = ctx.measureText(city.name).width;
+          ctx.font = `400 12px ${palette.mono}`;
+          ctx.fillStyle = city.isLocal ? palette.accent : palette.muted;
+          ctx.globalAlpha = (city.isLocal ? 0.92 : 0.62) * depthAlpha;
+          ctx.fillText(city.timeText, sx + 13 + nameWidth, sy + 4);
         }
       }
 
@@ -381,6 +401,7 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
       if (document.hidden) {
         stopLoop();
       } else {
+        refreshClocks();
         schedule();
       }
     };
@@ -397,6 +418,7 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
+      window.clearInterval(clockTimer);
       observer.disconnect();
       canvas.removeEventListener("pointerdown", handlePointerDown);
       canvas.removeEventListener("pointermove", handlePointerMove);
@@ -406,7 +428,7 @@ export function EdgeGlobeCanvas({ theme, activeColo }: EdgeGlobeCanvasProps) {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       stopLoop();
     };
-  }, [theme, activeColo]);
+  }, [theme]);
 
   return (
     <canvas

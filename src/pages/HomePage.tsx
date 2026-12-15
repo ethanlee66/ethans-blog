@@ -45,7 +45,7 @@ export function HomePage({ theme, onNavigate }: HomePageProps) {
         className="relative w-full overflow-hidden border-b border-line-subtle bg-canvas"
       >
         <div className="absolute inset-0">
-          <EdgeGlobeCanvas theme={theme} activeColo={edge?.colo} />
+          <EdgeGlobeCanvas theme={theme} />
         </div>
 
         <div className="pointer-events-none relative z-10 mx-auto flex min-h-[420px] max-w-6xl flex-col justify-between px-5 py-12 sm:min-h-[480px] sm:px-8 sm:py-16">
