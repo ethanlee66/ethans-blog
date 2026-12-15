@@ -38,7 +38,7 @@ export function App() {
         {route.page === "home" ? (
           <HomePage theme={theme} onNavigate={navigate} />
         ) : (
-          <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+          <div className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-6 sm:py-12">
             {route.page === "writing" && (
               <WritingPage
                 key={route.category ?? "all"}
@@ -58,8 +58,8 @@ export function App() {
         )}
       </main>
 
-      <footer className="border-t border-line-subtle">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-scale-xs text-ink-muted sm:px-8">
+      <footer className="py-10">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 text-scale-xs text-ink-muted sm:px-6">
           <div className="tabular-nums">© {new Date().getFullYear()} Ethan's Blog</div>
           <button
             type="button"

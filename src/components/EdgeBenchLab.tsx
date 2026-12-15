@@ -102,7 +102,7 @@ export function EdgeBenchLab({ compact = false }: EdgeBenchLabProps) {
     .join(" ");
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="text-scale-md font-semibold text-ink">
@@ -119,15 +119,15 @@ export function EdgeBenchLab({ compact = false }: EdgeBenchLabProps) {
           type="button"
           onClick={() => void runBenchmark()}
           disabled={runningBench}
-          className="ctrl-md inline-flex items-center gap-1.5 rounded-md border border-line-default bg-transparent px-3 text-scale-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-60 cursor-pointer"
+          className="ctrl-md inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 text-scale-sm font-medium text-on-accent transition-colors hover:bg-accent-hover disabled:opacity-60 cursor-pointer"
         >
-          <Activity className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+          <Activity className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{runningBench ? "探测中..." : "探测 8 轮"}</span>
         </button>
       </div>
 
       {telemetryError ? (
-        <div className="flex items-center justify-between gap-3 border-y border-danger/30 py-3 text-scale-sm text-danger">
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-danger-soft px-4 py-3 text-scale-sm text-danger">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{telemetryError}</span>
@@ -135,23 +135,23 @@ export function EdgeBenchLab({ compact = false }: EdgeBenchLabProps) {
           <button
             type="button"
             onClick={() => void loadTelemetry()}
-            className="ctrl-sm inline-flex items-center gap-1.5 text-scale-xs font-medium text-ink hover:text-accent cursor-pointer"
+            className="ctrl-sm inline-flex items-center gap-1.5 rounded-full px-2.5 text-scale-xs font-medium text-ink hover:text-accent cursor-pointer"
           >
             <RefreshCw className="h-3 w-3" aria-hidden="true" />
             重试
           </button>
         </div>
       ) : (
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-y border-line-subtle py-4 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-4">
           <div>
             <dt className="text-scale-xs text-ink-muted">边缘机房</dt>
-            <dd className="mt-0.5 font-mono text-scale-base font-semibold text-ink">
+            <dd className="mt-1 font-mono text-scale-base font-semibold text-accent">
               {loadingTelemetry ? "..." : telemetry?.colo ?? "—"}
             </dd>
           </div>
           <div>
             <dt className="text-scale-xs text-ink-muted">接入区域</dt>
-            <dd className="mt-0.5 text-scale-base font-medium text-ink truncate">
+            <dd className="mt-1 text-scale-base font-medium text-ink truncate">
               {loadingTelemetry
                 ? "..."
                 : [telemetry?.city, telemetry?.country].filter(Boolean).join(" · ") || "—"}
@@ -159,13 +159,13 @@ export function EdgeBenchLab({ compact = false }: EdgeBenchLabProps) {
           </div>
           <div>
             <dt className="text-scale-xs text-ink-muted">协议</dt>
-            <dd className="mt-0.5 text-scale-base font-medium text-ink tabular-nums">
+            <dd className="mt-1 text-scale-base font-medium text-ink tabular-nums">
               {loadingTelemetry ? "..." : telemetry?.httpProtocol ?? "—"}
             </dd>
           </div>
           <div>
             <dt className="text-scale-xs text-ink-muted">状态</dt>
-            <dd className="mt-0.5 inline-flex items-center gap-1.5 text-scale-base font-medium text-ok">
+            <dd className="mt-1 inline-flex items-center gap-1.5 text-scale-base font-medium text-ok">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">
                 {loadingTelemetry
@@ -186,10 +186,10 @@ export function EdgeBenchLab({ compact = false }: EdgeBenchLabProps) {
         </div>
       )}
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         <svg
           viewBox={`0 0 ${chartW} ${chartH}`}
-          className="h-24 w-full overflow-visible"
+          className="h-22 w-full overflow-visible"
           role="img"
           aria-label="边缘往返延迟折线图"
         >
@@ -198,23 +198,14 @@ export function EdgeBenchLab({ compact = false }: EdgeBenchLabProps) {
             y1={chartH - padY}
             x2={chartW - padX}
             y2={chartH - padY}
-            stroke="var(--border-default)"
-            strokeWidth="1"
-          />
-          <line
-            x1={padX}
-            y1={chartH / 2}
-            x2={chartW - padX}
-            y2={chartH / 2}
             stroke="var(--border-subtle)"
-            strokeDasharray="3 3"
             strokeWidth="1"
           />
           {samples.length > 1 && (
             <polyline
               fill="none"
               stroke="var(--chart-1)"
-              strokeWidth="2"
+              strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
               points={polylinePoints}
@@ -231,10 +222,8 @@ export function EdgeBenchLab({ compact = false }: EdgeBenchLabProps) {
                 key={sample.seq}
                 cx={x}
                 cy={y}
-                r="3"
+                r="3.2"
                 fill="var(--chart-1)"
-                stroke="var(--surface-canvas)"
-                strokeWidth="1.5"
               />
             );
           })}
@@ -251,21 +240,21 @@ export function EdgeBenchLab({ compact = false }: EdgeBenchLabProps) {
           )}
         </svg>
 
-        <dl className="grid grid-cols-3 gap-4 border-t border-line-subtle pt-3">
+        <dl className="grid grid-cols-3 gap-4 pt-1">
           <div>
-            <dt className="text-scale-xs text-ink-muted">MIN</dt>
+            <dt className="text-scale-xs text-ink-muted">最小延迟</dt>
             <dd className="mt-0.5 text-scale-md font-semibold text-ink tabular-nums">
               {minRtt !== null ? `${minRtt.toFixed(1)} ms` : "—"}
             </dd>
           </div>
           <div>
-            <dt className="text-scale-xs text-ink-muted">P50</dt>
+            <dt className="text-scale-xs text-ink-muted">P50 中位</dt>
             <dd className="mt-0.5 text-scale-md font-semibold text-ink tabular-nums">
               {p50Rtt !== null ? `${p50Rtt.toFixed(1)} ms` : "—"}
             </dd>
           </div>
           <div>
-            <dt className="text-scale-xs text-ink-muted">P95</dt>
+            <dt className="text-scale-xs text-ink-muted">P95 分位</dt>
             <dd className="mt-0.5 text-scale-md font-semibold text-ink tabular-nums">
               {p95Rtt !== null ? `${p95Rtt.toFixed(1)} ms` : "—"}
             </dd>
