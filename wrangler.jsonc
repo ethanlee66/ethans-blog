@@ -2,6 +2,16 @@
   "name": "ethans-blog",
   "main": "worker/index.ts",
   "compatibility_date": "2026-01-01",
+  "routes": [
+    {
+      "pattern": "ethanforu.blog",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.ethanforu.blog",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

@@ -138,6 +138,11 @@ function normalizePostPayload(body: Record<string, unknown>) {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+    if (url.hostname === "www.ethanforu.blog") {
+      url.hostname = "ethanforu.blog";
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
     const cf = (request as Request & { cf?: CfProperties }).cf;
     const isHttps = url.protocol === "https:";
 
