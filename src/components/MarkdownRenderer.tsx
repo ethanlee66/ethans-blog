@@ -135,7 +135,7 @@ function renderBlock(block: MarkdownBlock, index: number) {
     case "paragraph":
       return <p key={index}>{renderInlineNodes(block.children)}</p>;
     case "image": {
-      const caption = block.title?.trim() || block.alt.trim();
+      const caption = block.title?.trim();
       return (
         <figure key={index} className="article-figure">
           <img
