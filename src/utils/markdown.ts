@@ -14,15 +14,59 @@ export type InlineNode =
   | { type: "strong"; value: string }
   | { type: "em"; value: string }
   | { type: "code"; value: string }
-  | { type: "link"; label: string; href: string };
+  | { type: "link"; label: string; href: string }
+  | { type: "image"; alt: string; src: string; title?: string };
 
 export type MarkdownBlock =
   | { type: "heading"; level: 2 | 3; id: string; text: string }
   | { type: "paragraph"; children: InlineNode[] }
+  | { type: "image"; alt: string; src: string; title?: string }
   | { type: "code"; lang: string; code: string }
   | { type: "blockquote"; children: InlineNode[] }
   | { type: "list"; ordered: boolean; items: InlineNode[][] }
   | { type: "hr" };
+
+const IMAGE_TOKEN_RE =
+  /^!\[([^\]]*)\]\(\s*(?:<([^>\n]+)>|([^\s)]+))(?:\s+(?:"([^"\n]*)"|'([^'\n]*)'))?\s*\)$/;
+
+export function isSafeImageUrl(rawUrl: string): boolean {
+  const trimmed = rawUrl.trim();
+  if (!trimmed || /[\u0000-\u001f\u007f]/.test(trimmed)) {
+    return false;
+  }
+  if (trimmed.startsWith("/")) {
+    return !trimmed.startsWith("//");
+  }
+  if (trimmed.startsWith("./") || trimmed.startsWith("../")) {
+    return true;
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      return parsed.protocol === "http:" || parsed.protocol === "https:";
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+function parseImageToken(
+  token: string
+): { alt: string; src: string; title?: string } | null {
+  const match = token.match(IMAGE_TOKEN_RE);
+  if (!match) return null;
+
+  const alt = match[1];
+  const rawSrc = (match[2] ?? match[3] ?? "").trim();
+  if (!isSafeImageUrl(rawSrc)) {
+    return null;
+  }
+
+  const rawTitle = match[4] ?? match[5];
+  const title = rawTitle?.trim();
+  return title ? { alt, src: rawSrc, title } : { alt, src: rawSrc };
+}
 
 export function slugifyHeading(text: string): string {
   const cleaned = text
@@ -87,7 +131,7 @@ export function parseFrontmatter(raw: string): { meta: Frontmatter; body: string
 export function parseInline(text: string): InlineNode[] {
   const nodes: InlineNode[] = [];
   const pattern =
-    /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[[^\]]+\]\([^)]+\))/g;
+    /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|!\[[^\]]*\]\(\s*(?:<[^>\n]+>|[^\s)]+)(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)|!\[[^\]]*\]\([^)\n]*\)|\[[^\]]+\]\([^)]+\))/g;
   let lastIndex = 0;
 
   for (const match of text.matchAll(pattern)) {
@@ -103,6 +147,13 @@ export function parseInline(text: string): InlineNode[] {
       nodes.push({ type: "strong", value: token.slice(2, -2) });
     } else if (token.startsWith("*") && token.endsWith("*")) {
       nodes.push({ type: "em", value: token.slice(1, -1) });
+    } else if (token.startsWith("![")) {
+      const image = parseImageToken(token);
+      if (image) {
+        nodes.push({ type: "image", ...image });
+      } else {
+        nodes.push({ type: "text", value: token });
+      }
     } else if (token.startsWith("[")) {
       const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (linkMatch) {
@@ -217,6 +268,13 @@ export function parseMarkdown(body: string): {
       continue;
     }
 
+    const standaloneImage = parseImageToken(trimmed);
+    if (standaloneImage) {
+      blocks.push({ type: "image", ...standaloneImage });
+      i++;
+      continue;
+    }
+
     const paraLines: string[] = [];
     while (
       i < lines.length &&
@@ -226,7 +284,8 @@ export function parseMarkdown(body: string): {
       !lines[i].trim().startsWith(">") &&
       !/^[-*]\s+/.test(lines[i].trim()) &&
       !/^\d+\.\s+/.test(lines[i].trim()) &&
-      lines[i].trim() !== "---"
+      lines[i].trim() !== "---" &&
+      !parseImageToken(lines[i].trim())
     ) {
       paraLines.push(lines[i].trim());
       i++;
@@ -241,7 +300,14 @@ export function estimateReadingStats(body: string): {
   wordCount: number;
   readingMinutes: number;
 } {
-  const cleaned = body.replace(/```[\s\S]*?```/g, " ").replace(/[#>*`[\]()\-_]/g, " ");
+  const cleaned = body
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(
+      /!\[[^\]]*\]\(\s*(?:<[^>\n]+>|[^\s)]+)(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)/g,
+      " "
+    )
+    .replace(/!\[[^\]]*\]\([^)\n]*\)/g, " ")
+    .replace(/[#>*`[\]()\-_]/g, " ");
   const cjkChars = (cleaned.match(/[\u4e00-\u9fff]/g) ?? []).length;
   const latinWords = cleaned
     .replace(/[\u4e00-\u9fff]/g, " ")

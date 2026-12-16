@@ -385,14 +385,16 @@ export function AdminEditor({
           <div className="flex min-w-0 flex-col rounded-2xl bg-base p-4">
             <div className="mb-2.5 flex items-center justify-between px-1 text-scale-xs text-ink-muted">
               <span className="font-medium">Markdown 正文</span>
-              <span>支持标题、列表、引用、代码块与行内链接</span>
+              <span>支持标题、列表、引用、代码块、图片与行内链接</span>
             </div>
             <textarea
               aria-label="Markdown 正文编辑器"
               value={draft.body}
               onChange={(e) => onChange({ body: e.target.value })}
               onKeyDown={handleTextareaKeyDown}
-              placeholder={"## 小节标题\n\n在这里开始写作...\n\n```ts\nconsole.log('Hello Ethan');\n```"}
+              placeholder={
+                '## 小节标题\n\n在这里开始写作...\n\n![图片说明](/images/example.jpg "可选图注")\n\n```ts\nconsole.log(\'Hello Ethan\');\n```'
+              }
               className="min-h-[480px] w-full flex-1 resize-y rounded-xl bg-canvas p-4 font-mono text-scale-base leading-relaxed text-ink placeholder:text-ink-muted"
             />
           </div>

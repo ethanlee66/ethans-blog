@@ -41,6 +41,18 @@ function renderInlineNodes(nodes: InlineNode[]) {
             {node.label}
           </a>
         );
+      case "image":
+        return (
+          <img
+            key={index}
+            src={node.src}
+            alt={node.alt}
+            title={node.title}
+            className="inline-image"
+            loading="lazy"
+            decoding="async"
+          />
+        );
     }
   });
 }
@@ -122,6 +134,21 @@ function renderBlock(block: MarkdownBlock, index: number) {
       );
     case "paragraph":
       return <p key={index}>{renderInlineNodes(block.children)}</p>;
+    case "image": {
+      const caption = block.title?.trim() || block.alt.trim();
+      return (
+        <figure key={index} className="article-figure">
+          <img
+            src={block.src}
+            alt={block.alt}
+            title={block.title}
+            loading="lazy"
+            decoding="async"
+          />
+          {caption && <figcaption>{caption}</figcaption>}
+        </figure>
+      );
+    }
     case "blockquote":
       return <blockquote key={index}>{renderInlineNodes(block.children)}</blockquote>;
     case "list":

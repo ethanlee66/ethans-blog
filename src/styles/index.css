@@ -182,6 +182,40 @@
   margin: 2rem 0;
 }
 
+.article-prose .article-figure {
+  margin: 1.5rem 0;
+  padding: 0;
+}
+
+.article-prose .article-figure img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-base);
+}
+
+.article-prose .article-figure figcaption {
+  margin-top: 0.6rem;
+  text-align: center;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.article-prose img.inline-image {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-base);
+}
+
 /* 语法高亮令牌映射 */
 .code-surface {
   background-color: var(--syntax-bg);
